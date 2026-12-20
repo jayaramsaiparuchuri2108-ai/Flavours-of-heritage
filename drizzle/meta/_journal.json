@@ -15,6 +15,13 @@
       "when": 1797766107130,
       "tag": "0001_upgrades_seo_returns_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797781729518,
+      "tag": "0002_razorpay_payments",
+      "breakpoints": true
     }
   ]
 }

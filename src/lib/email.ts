@@ -89,7 +89,9 @@ export function orderConfirmationEmail(order: Order) {
   const pay =
     order.paymentMethod === "cod"
       ? "Cash on Delivery — please keep the exact amount ready."
-      : "Online payment — our team will share a secure payment link on WhatsApp/email shortly.";
+      : order.paymentStatus === "paid"
+        ? `Paid online${order.razorpayPaymentId ? ` (payment ID ${esc(order.razorpayPaymentId)})` : ""}. Thank you!`
+        : "Online payment pending.";
   return {
     subject: `Order ${order.orderNumber} confirmed — Flavours of Heritage`,
     html: layout(

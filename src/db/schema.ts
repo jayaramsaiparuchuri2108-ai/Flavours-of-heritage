@@ -201,6 +201,11 @@ export const orders = pgTable(
     courier: text("courier").notNull().default(""),
     notes: text("notes").notNull().default(""),
     statusHistory: jsonb("status_history").$type<StatusEvent[]>().notNull().default([]),
+    /** Razorpay order (order_…) created for online payment; set only for paymentMethod "online". */
+    razorpayOrderId: text("razorpay_order_id").unique(),
+    /** Razorpay payment (pay_…) that paid this order, stored once its signature is verified. */
+    razorpayPaymentId: text("razorpay_payment_id"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

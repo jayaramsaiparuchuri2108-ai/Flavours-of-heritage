@@ -4,19 +4,38 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Banknote, CheckCircle2, CreditCard, Loader2, Lock, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { CouponInput, FreeShippingProgress, QtyStepper } from "@/components/cart/cart-drawer";
 import { cn, formatINR, INDIAN_STATES } from "@/lib/utils";
+import { loadRazorpay, type RazorpaySuccess } from "./razorpay";
 
 type Prefill = { name: string; email: string };
 
-export function CheckoutForm({ prefill }: { prefill: Prefill }) {
+type Placed = { orderNumber: string; total: number; method: "cod" | "online"; confirming?: boolean };
+type RazorpayStart = {
+  keyId: string;
+  razorpayOrderId: string;
+  amount: number;
+  currency: string;
+  orderNumber: string;
+  total: number;
+  prefill: { name: string; email: string; contact: string };
+  error?: string;
+};
+
+export function CheckoutForm({ prefill, onlinePaymentsEnabled }: { prefill: Prefill; onlinePaymentsEnabled: boolean }) {
   const { items, subtotal, discount, shipping, coupon, couponError, settings, hydrated, setQuantity, clear } = useCart();
-  const [payment, setPayment] = useState<"cod" | "online">(settings.codEnabled ? "cod" : "online");
-  const [busy, setBusy] = useState(false);
+  const [payment, setPayment] = useState<"cod" | "online">(settings.codEnabled || !onlinePaymentsEnabled ? "cod" : "online");
+  const [busy, setBusy] = useState<false | "placing" | "paying" | "verifying">(false);
   const [error, setError] = useState<string | null>(null);
-  const [placed, setPlaced] = useState<{ orderNumber: string; total: number } | null>(null);
+  const [placed, setPlaced] = useState<Placed | null>(null);
+  const lastFailure = useRef<string | null>(null);
+
+  // Fetch Razorpay's script as soon as online payment is chosen, so the modal opens instantly.
+  useEffect(() => {
+    if (payment === "online" && onlinePaymentsEnabled) void loadRazorpay();
+  }, [payment, onlinePaymentsEnabled]);
   const [form, setForm] = useState({
     name: prefill.name,
     email: prefill.email,
@@ -34,28 +53,98 @@ export function CheckoutForm({ prefill }: { prefill: Prefill }) {
   const codFee = payment === "cod" ? settings.codFee : 0;
   const total = Math.max(0, subtotal - discount + shipping + codFee);
 
+  const orderPayload = () => ({
+    items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+    couponCode: coupon && !couponError ? coupon.code : null,
+    paymentMethod: payment,
+    customer: { ...form, phone: form.phone.replace(/\s/g, "") },
+  });
+
+  function finish(p: Placed) {
+    setPlaced(p);
+    clear();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setBusy(true);
+    if (payment === "online") return payOnline();
+    setBusy("placing");
     try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
-          couponCode: coupon && !couponError ? coupon.code : null,
-          paymentMethod: payment,
-          customer: { ...form, phone: form.phone.replace(/\s/g, "") },
-        }),
-      });
+      const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orderPayload()) });
       const data = (await res.json()) as { orderNumber?: string; total?: number; error?: string };
       if (!res.ok || !data.orderNumber) throw new Error(data.error ?? "Couldn't place your order.");
-      setPlaced({ orderNumber: data.orderNumber, total: data.total ?? total });
-      clear();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      finish({ orderNumber: data.orderNumber, total: data.total ?? total, method: "cod" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't place your order.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function payOnline() {
+    setBusy("placing");
+    lastFailure.current = null;
+    try {
+      if (!(await loadRazorpay()) || !window.Razorpay) {
+        throw new Error("Couldn't load the secure payment window. Check your connection and try again, or choose Cash on Delivery.");
+      }
+      // The server prices the bag, saves a pending order and creates the Razorpay order.
+      const res = await fetch("/api/checkout/razorpay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(orderPayload()) });
+      const start = (await res.json()) as RazorpayStart;
+      if (!res.ok || !start.razorpayOrderId) throw new Error(start.error ?? "Couldn't start the online payment.");
+
+      setBusy("paying");
+      const rzp = new window.Razorpay({
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || start.keyId,
+        amount: start.amount,
+        currency: start.currency,
+        order_id: start.razorpayOrderId,
+        name: "Flavours Of Heritage",
+        description: `Order ${start.orderNumber}`,
+        image: `${window.location.origin}/images/brand/logo.png`,
+        prefill: start.prefill,
+        notes: { orderNumber: start.orderNumber },
+        theme: { color: "#7A1C24" },
+        retry: { enabled: true },
+        modal: {
+          confirm_close: true,
+          // Closed without paying: keep the bag, release the held stock (server double-checks with Razorpay).
+          ondismiss: () => {
+            setBusy(false);
+            setError(lastFailure.current ? `Payment didn't go through: ${lastFailure.current} Your bag is saved — try again or choose Cash on Delivery.` : "Payment cancelled. Your bag is saved — you can try again whenever you're ready.");
+            void fetch("/api/checkout/razorpay/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ razorpay_order_id: start.razorpayOrderId }), keepalive: true }).catch(() => {});
+          },
+        },
+        handler: (paid: RazorpaySuccess) => void verify(paid, start),
+      });
+      // Razorpay keeps the window open so the customer can retry; remember why it failed.
+      rzp.on("payment.failed", (f) => {
+        lastFailure.current = f.error.description ?? "the payment was declined.";
+      });
+      rzp.open();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't start the online payment.");
+      setBusy(false);
+    }
+  }
+
+  async function verify(paid: RazorpaySuccess, start: RazorpayStart) {
+    setBusy("verifying");
+    try {
+      const res = await fetch("/api/checkout/razorpay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(paid) });
+      const data = (await res.json()) as { orderNumber?: string; total?: number; error?: string };
+      if (res.status === 400) {
+        // Signature didn't verify: don't treat it as paid, keep the bag.
+        setError(data.error ?? "We couldn't verify this payment. Please contact us with your order number.");
+        return;
+      }
+      if (!res.ok) throw new Error(data.error);
+      finish({ orderNumber: data.orderNumber ?? start.orderNumber, total: data.total ?? start.total, method: "online" });
+    } catch {
+      // Razorpay already took the payment; our webhook will confirm it even if this call failed.
+      finish({ orderNumber: start.orderNumber, total: start.total, method: "online", confirming: true });
     } finally {
       setBusy(false);
     }
@@ -67,14 +156,16 @@ export function CheckoutForm({ prefill }: { prefill: Prefill }) {
         <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 12, delay: 0.1 }} className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-leaf/10">
           <CheckCircle2 className="h-11 w-11 text-leaf" />
         </motion.div>
-        <h2 className="mt-6 font-display text-4xl">Thank you! Your order is placed.</h2>
+        <h2 className="mt-6 font-display text-4xl">{placed.method === "online" && !placed.confirming ? "Payment received. Thank you!" : "Thank you! Your order is placed."}</h2>
         <p className="mt-3 text-ink-soft">
           Order <strong className="text-maroon">{placed.orderNumber}</strong> · {formatINR(placed.total)}
         </p>
         <p className="mt-2 text-sm text-ink-muted">
-          {payment === "cod"
+          {placed.method === "cod"
             ? "Please keep the amount ready at delivery. A confirmation email is on its way."
-            : "Our team will share a secure payment link on WhatsApp/email shortly. Your order is reserved."}
+            : placed.confirming
+              ? "Your payment went through and we're confirming it with the bank. You'll get a confirmation email shortly."
+              : "Your order is paid and confirmed. A confirmation email is on its way."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href={`/track-order?order=${placed.orderNumber}&contact=${encodeURIComponent(form.email)}`} className="btn-primary">
@@ -156,11 +247,21 @@ export function CheckoutForm({ prefill }: { prefill: Prefill }) {
             {settings.codEnabled && (
               <PayOption active={payment === "cod"} onClick={() => setPayment("cod")} Icon={Banknote} title="Cash on Delivery" text={settings.codFee ? `+${formatINR(settings.codFee)} COD fee` : "Pay when your jars arrive"} />
             )}
-            <PayOption active={payment === "online"} onClick={() => setPayment("online")} Icon={CreditCard} title="Pay online (UPI / Card)" text="We'll send a secure payment link" />
+            <PayOption
+              active={payment === "online"}
+              disabled={!onlinePaymentsEnabled}
+              onClick={() => setPayment("online")}
+              Icon={CreditCard}
+              title="Pay online (UPI / Card / Netbanking)"
+              text={onlinePaymentsEnabled ? "Secure checkout by Razorpay" : "Currently unavailable"}
+            />
           </div>
-          {payment === "online" && (
-            <p className="mt-3 rounded-xl bg-gold/10 p-3 text-xs text-ink-soft">
-              Online payments are being set up. Place your order now and our team will share a secure UPI/card payment link on WhatsApp &amp; email — your order ships once paid.
+          {!onlinePaymentsEnabled && (
+            <p className="mt-3 rounded-xl bg-gold/10 p-3 text-xs text-ink-soft">Online payment is temporarily unavailable. Please choose Cash on Delivery, or message us on WhatsApp for a payment link.</p>
+          )}
+          {payment === "online" && onlinePaymentsEnabled && (
+            <p className="mt-3 flex items-center gap-2 rounded-xl bg-leaf/10 p-3 text-xs text-ink-soft">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-leaf" aria-hidden /> You&apos;ll pay in Razorpay&apos;s secure window. We never see your card or UPI details.
             </p>
           )}
         </Fieldset>
@@ -206,9 +307,19 @@ export function CheckoutForm({ prefill }: { prefill: Prefill }) {
                 </motion.p>
               )}
             </AnimatePresence>
-            <button type="submit" disabled={busy || !hydrated || items.length === 0} className="btn-primary w-full !py-4 text-base">
+            <button type="submit" disabled={Boolean(busy) || !hydrated || items.length === 0 || (payment === "online" && !onlinePaymentsEnabled)} className="btn-primary w-full !py-4 text-base">
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lock className="h-4 w-4" />}
-              {busy ? "Placing order…" : `Place order · ${formatINR(total)}`}
+              {busy === "placing"
+                ? payment === "online"
+                  ? "Opening secure payment…"
+                  : "Placing order…"
+                : busy === "paying"
+                  ? "Complete payment in the window…"
+                  : busy === "verifying"
+                    ? "Confirming payment…"
+                    : payment === "online"
+                      ? `Pay securely · ${formatINR(total)}`
+                      : `Place order · ${formatINR(total)}`}
             </button>
             <p className="text-center text-[11px] text-ink-muted">
               By placing this order you agree to our{" "}
@@ -261,9 +372,17 @@ function Row({ label, value, className }: { label: string; value: string; classN
   );
 }
 
-function PayOption({ active, onClick, Icon, title, text }: { active: boolean; onClick: () => void; Icon: React.ComponentType<{ className?: string }>; title: string; text: string }) {
+function PayOption({ active, disabled, onClick, Icon, title, text }: { active: boolean; disabled?: boolean; onClick: () => void; Icon: React.ComponentType<{ className?: string }>; title: string; text: string }) {
   return (
-    <button type="button" role="radio" aria-checked={active} onClick={onClick} className={cn("relative flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition", active ? "border-maroon bg-maroon/5" : "border-line bg-ivory hover:border-ink/20")}>
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      aria-disabled={disabled}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn("relative flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition", disabled ? "cursor-not-allowed border-line bg-ivory opacity-60" : active ? "border-maroon bg-maroon/5" : "border-line bg-ivory hover:border-ink/20")}
+    >
       <Icon className={cn("mt-0.5 h-5 w-5", active ? "text-maroon" : "text-ink-muted")} />
       <span>
         <span className="block text-sm font-semibold">{title}</span>
