@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF6F2;
+  --color-ivory: #FFFFFF;
+  --color-sand: #F3EBE2;
+  --color-line: #E8DCCF;
+  --color-maroon: #7A1C24;
+  --color-maroon-deep: #6E161E;
+  --color-maroon-ink: #4A0E14;
+  --color-ink: #241612;
+  --color-ink-soft: #5E4B43;
+  --color-ink-muted: #8A766C;
+  --color-gold: #C88A2B;
+  --color-gold-soft: #E9C88E;
+  --color-saffron: #E86F24;
+  --color-leaf: #4F6B3A;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(36 22 18 / 0.04), 0 8px 24px -12px rgb(36 22 18 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(36 22 18 / 0.05), 0 22px 44px -18px rgb(122 28 36 / 0.35);
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Compositor-only (opacity + transform) entrance for grid items — no layout measurement. */
+  --animate-fade-up: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--color-maroon);
+    color: var(--color-cream);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@utility container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+@utility eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.28em] text-gold;
+  }
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition
+      duration-200 disabled:opacity-50 active:scale-[0.98];
+  }
+@utility btn-primary {
+    @apply btn bg-maroon text-cream shadow-[0_10px_24px_-12px_rgb(122_28_36/0.8)] hover:bg-maroon-deep;
+  }
+@utility btn-gold {
+    @apply btn bg-gold text-ink hover:bg-[#b97c20];
+  }
+@utility btn-outline {
+    @apply btn border border-ink/15 bg-ivory/70 text-ink hover:border-maroon hover:text-maroon;
+  }
+@utility btn-ghost-light {
+    @apply btn border border-cream/40 text-cream backdrop-blur hover:bg-cream/10;
+  }
+@utility card {
+    @apply rounded-[var(--radius-card)] border border-line bg-ivory shadow-[var(--shadow-soft)];
+  }
+@utility input {
+    @apply w-full rounded-xl border border-line bg-ivory px-4 py-3 text-sm text-ink placeholder:text-ink-muted/80
+      transition focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/15;
+  }
+@utility label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-ink-soft;
+  }
+@utility chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-ivory px-3 py-1 text-xs font-medium text-ink-soft;
+  }
+.prose-heritage p { @apply mb-4 leading-relaxed text-ink-soft; }
+.prose-heritage h2 { @apply mb-3 mt-10 text-3xl text-ink; }
+.prose-heritage h3 { @apply mb-2 mt-6 text-xl font-semibold text-ink; }
+.prose-heritage ul { @apply mb-4 list-disc space-y-1.5 pl-5 text-ink-soft; }
+.prose-heritage a { @apply text-maroon underline underline-offset-2; }
+
+.grain {
+  background-image: radial-gradient(rgb(36 22 18 / 0.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

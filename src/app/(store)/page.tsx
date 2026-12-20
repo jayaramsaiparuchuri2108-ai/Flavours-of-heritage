@@ -1,0 +1,102 @@
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { BoxBuilder } from "@/components/home/box-builder";
+import { HeroVideo } from "@/components/home/hero-video";
+import { CategoryShortcuts, CollectionsGrid, CraftStory, OfferRibbon, ProductTabs, SectionHeading, Testimonials } from "@/components/home/sections";
+import { Turntable } from "@/components/home/turntable";
+import { Parallax, Reveal } from "@/components/motion/reveal";
+import { RecipeBrowser } from "@/components/recipes/recipe-browser";
+import { getCategories, getFeaturedReviews, getProducts, getRecipes, getSettings } from "@/lib/data";
+
+export default async function HomePage() {
+  const [settings, categories, products, reviews, recipes] = await Promise.all([getSettings(), getCategories(), getProducts(), getFeaturedReviews(), getRecipes()]);
+
+  const featured = products.filter((p) => p.isFeatured);
+  const bestSellers = products.filter((p) => p.isBestseller);
+  const newArrivals = [...products.filter((p) => p.isNewArrival), ...[...products].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))].filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i);
+  const boxProducts = [...products].sort((a, b) => b.popularity - a.popularity).filter((p) => p.category?.slug !== "sweets" || p.isBestseller);
+  const collections = categories.map((c) => ({ ...c, count: products.filter((p) => p.categoryId === c.id).length }));
+
+  return (
+    <>
+      <HeroVideo videoUrl={settings.heroVideoUrl} imageUrl={settings.heroImageUrl || "/images/hero-kitchen.jpg"} eyebrow={settings.heroEyebrow} title={settings.heroTitle} subtitle={settings.heroSubtitle} />
+
+      <section className="container-x -mt-8 relative z-10">
+        <div className="rounded-[1.6rem] bg-cream/95 p-3 shadow-[var(--shadow-soft)] ring-1 ring-line backdrop-blur sm:p-4">
+          <CategoryShortcuts categories={categories} />
+        </div>
+      </section>
+
+      <section className="container-x py-20 sm:py-28" aria-labelledby="collections">
+        <SectionHeading eyebrow="Collections" title={<span id="collections">The Andhra pantry, curated</span>} intro="From fiery avakaya to jaggery-rich ariselu — explore the six families of flavour that fill our kitchen." />
+        <CollectionsGrid categories={collections} />
+      </section>
+
+      <section className="relative overflow-hidden bg-ivory py-20 sm:py-28" aria-labelledby="spotlight">
+        <div aria-hidden className="grain absolute inset-0 opacity-60" />
+        <div className="container-x relative">
+          <SectionHeading eyebrow="On the heritage platter" title={<span id="spotlight">Spin through our signature jars</span>} intro="Tap a jar on the platter or use the arrows — each one tells a story from an Andhra kitchen." />
+          <Turntable products={featured.length >= 4 ? featured : products.slice(0, 8)} />
+        </div>
+      </section>
+
+      <section className="container-x pt-16">
+        <OfferRibbon />
+      </section>
+
+      <section className="container-x py-20 sm:py-24">
+        <ProductTabs bestSellers={bestSellers.length ? bestSellers : products.slice(0, 8)} newArrivals={newArrivals.slice(0, 8)} />
+      </section>
+
+      <section id="heritage-box" className="scroll-mt-24 bg-sand/60 py-20 sm:py-28" aria-labelledby="box">
+        <div className="container-x">
+          <SectionHeading eyebrow="Build your heritage box" title={<span id="box">Fill a platter, gift a tradition</span>} intro="Pick your favourites in 250g jars — watch them land on the platter, then send the whole box to your bag in one tap." />
+          <BoxBuilder products={boxProducts} />
+        </div>
+      </section>
+
+      <section className="container-x py-20 sm:py-28">
+        <CraftStory />
+      </section>
+
+      <section className="relative isolate overflow-hidden py-28 text-cream sm:py-36">
+        <Parallax className="absolute inset-0 -z-10" offset={80}>
+          <div className="relative h-[130%] w-full -translate-y-[12%]">
+            <Image src="/images/editorial/heritage-jars-2.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          </div>
+        </Parallax>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-maroon-ink/90 via-maroon/70 to-ink/40" />
+        <Reveal className="container-x max-w-3xl">
+          <p className="eyebrow !text-gold-soft">Festive specials</p>
+          <h2 className="mt-3 font-display text-5xl font-medium leading-[1.02] sm:text-6xl">Sankranti sweets, packed with ghee &amp; nostalgia.</h2>
+          <p className="mt-5 max-w-xl text-cream/80">Ariselu, chekkalu, boondhi and karappusa — order early, our festive batches sell out every year.</p>
+          <Link href="/shop?category=sweets,kharas" className="btn-gold mt-8">
+            Shop festive treats <ArrowRight className="h-4 w-4" />
+          </Link>
+        </Reveal>
+      </section>
+
+      <section className="py-20 sm:py-28" aria-labelledby="reviews">
+        <div className="container-x">
+          <SectionHeading eyebrow="Trusted by families" title={<span id="reviews">Letters from our tables</span>} intro="Thousands of homes across India — and a few abroad — start their meals with our jars." />
+        </div>
+        <Testimonials reviews={reviews} />
+      </section>
+
+      <section className="container-x pb-8" aria-labelledby="recipes">
+        <SectionHeading
+          align="left"
+          eyebrow="Recipes & serving ideas"
+          title={<span id="recipes">More ways to love every jar</span>}
+          action={
+            <Link href="/recipes" className="btn-outline">
+              All recipes <ArrowRight className="h-4 w-4" />
+            </Link>
+          }
+        />
+        <RecipeBrowser recipes={recipes} products={products.map((p) => ({ slug: p.slug, name: p.name }))} limit={3} />
+      </section>
+    </>
+  );
+}
