@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { fssaiNumber } from "./compliance";
 import { getDb, hasDatabase } from "@/db";
 import { cachedRead } from "@/lib/cache";
 import {
@@ -110,7 +111,7 @@ export async function getBusinessProfile(): Promise<BusinessProfile> {
     phone: b?.phone || s.supportPhone,
     whatsapp: b?.whatsapp || s.whatsappNumber,
     gstin: b?.gstin ?? "",
-    fssai: b?.fssai ?? "",
+    fssai: fssaiNumber(b?.fssai),
     registeredAddress: { ...emptyAddress, ...b?.registeredAddress },
     pickupSameAsRegistered: b?.pickupSameAsRegistered ?? true,
     pickupAddress: { ...emptyAddress, ...b?.pickupAddress },

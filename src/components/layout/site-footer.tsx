@@ -1,7 +1,8 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 import type { StoreSettingsData } from "@/db/schema";
+import { fssaiNumber } from "@/lib/compliance";
 import { NewsletterForm } from "./newsletter-form";
 import { WhatsAppIcon } from "./whatsapp-fab";
 
@@ -92,6 +93,13 @@ export function SiteFooter({ settings }: { settings: StoreSettingsData }) {
                 Andhra Pradesh, India · Ships pan-India
               </li>
             </ul>
+            <p className="mt-6 inline-flex items-center gap-2.5 rounded-xl bg-cream/10 px-3.5 py-2.5 text-sm ring-1 ring-cream/20">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-gold-soft" aria-hidden />
+              <span>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-soft">FSSAI registered</span>
+                <span className="font-semibold tracking-wide">Reg. No. {fssaiNumber(settings.business?.fssai)}</span>
+              </span>
+            </p>
           </div>
           {COLUMNS.map((col) => (
             <div key={col.title}>
@@ -112,7 +120,6 @@ export function SiteFooter({ settings }: { settings: StoreSettingsData }) {
         <div className="flex flex-col items-center justify-between gap-3 border-t border-cream/15 pb-20 pt-6 text-xs text-cream/60 sm:flex-row sm:pb-6">
           <p className="text-center sm:text-left">
             © {new Date().getFullYear()} {settings.business?.legalName || settings.business?.brandName || "Flavours of Heritage"}. All rights reserved.
-            {settings.business?.fssai && <span className="block sm:inline sm:before:mx-2 sm:before:content-['·']">FSSAI Lic. No. {settings.business.fssai}</span>}
             {settings.business?.gstin && <span className="block sm:inline sm:before:mx-2 sm:before:content-['·']">GSTIN {settings.business.gstin}</span>}
           </p>
           <p className="text-center sm:text-right">

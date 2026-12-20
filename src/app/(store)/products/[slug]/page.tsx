@@ -7,7 +7,7 @@ import { RatingStars, SpiceMeter } from "@/components/product/product-bits";
 import { ProductCard } from "@/components/product/product-card";
 import { AddToCartPanel, PincodeChecker, ProductGallery, ReviewForm } from "@/components/product/product-detail-client";
 import { getCurrentUser } from "@/lib/auth";
-import { getProductBySlug, getProductReviews, getProducts, getRedirectSlug } from "@/lib/data";
+import { getBusinessProfile, getProductBySlug, getProductReviews, getProducts, getRedirectSlug } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -38,7 +38,7 @@ export default async function ProductPage({ params }: Params) {
     notFound();
   }
 
-  const [reviews, all, user] = await Promise.all([getProductReviews(product.id, product.slug), getProducts(), getCurrentUser()]);
+  const [reviews, all, user, business] = await Promise.all([getProductReviews(product.id, product.slug), getProducts(), getCurrentUser(), getBusinessProfile()]);
   const related = all.filter((p) => p.id !== product.id && p.categoryId === product.categoryId).slice(0, 4);
   const fill = related.length < 4 ? all.filter((p) => p.id !== product.id && !related.includes(p)).slice(0, 4 - related.length) : [];
 
@@ -129,6 +129,15 @@ export default async function ProductPage({ params }: Params) {
               </p>
               <p className="mt-2 flex items-start gap-2">
                 <Snowflake className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {product.storage}
+              </p>
+            </Detail>
+            <Detail title="Food safety & licence">
+              <p className="flex items-start gap-2">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                <span>
+                  FSSAI Reg. No. <strong className="font-semibold text-ink">{business.fssai}</strong>
+                  <span className="block text-ink-muted">Registered with the Food Safety and Standards Authority of India under the FSS Act, 2006.</span>
+                </span>
               </p>
             </Detail>
           </div>
