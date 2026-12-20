@@ -215,13 +215,13 @@ export function CartDrawer() {
 export function QtyStepper({ value, onChange, label, min = 0 }: { value: number; onChange: (v: number) => void; label: string; min?: number }) {
   return (
     <div className="inline-flex items-center rounded-full bg-sand p-0.5">
-      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-ivory" aria-label={`Decrease quantity of ${label}`}>
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-ivory sm:h-8 sm:w-8" aria-label={`Decrease quantity of ${label}`}>
         <Minus className="h-3.5 w-3.5" />
       </button>
       <span className="w-7 text-center text-sm font-semibold tabular-nums" aria-live="polite">
         {value}
       </span>
-      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= 20} className="flex h-7 w-7 items-center justify-center rounded-full transition hover:bg-ivory" aria-label={`Increase quantity of ${label}`}>
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= 20} className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-ivory sm:h-8 sm:w-8" aria-label={`Increase quantity of ${label}`}>
         <Plus className="h-3.5 w-3.5" />
       </button>
     </div>

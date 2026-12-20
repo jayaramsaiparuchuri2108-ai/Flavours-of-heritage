@@ -31,7 +31,7 @@ export const seedCategories: SeedCategory[] = [
   { slug: "karam-podis", name: "Karam Podis", description: "Stone-ground podis for idli, dosa and hot rice with ghee.", image: "/images/products/kandhi-karam.jpg", sortOrder: 3 },
   { slug: "spice-powders", name: "Spice Powders & Masalas", description: "Sambar, rasam and Guntur chilli — freshly roasted and ground.", image: "/images/products/sambar-powder.jpg", sortOrder: 4 },
   { slug: "sweets", name: "Sweets", description: "Ariselu, gavvalu and festive treats made with jaggery and ghee.", image: "/images/products/ariselu.jpg", sortOrder: 5 },
-  { slug: "kharas", name: "Kharas & Snacks", description: "Crunchy karappusa, boondhi and chekkalu for tea time.", image: "/images/products/karappusa.webp", sortOrder: 6 },
+  { slug: "kharas", name: "Kharas & Snacks", description: "Crunchy karappusa, boondhi and chekkalu for tea time.", image: "/images/categories/kharas-snacks.webp", sortOrder: 6 },
 ];
 
 type Tier = [number, number, number];

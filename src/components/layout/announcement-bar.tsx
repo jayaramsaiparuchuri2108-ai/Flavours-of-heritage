@@ -21,14 +21,14 @@ export function AnnouncementBar({ messages }: { messages: string[] }) {
 
   return (
     <div
-      className="relative z-40 bg-maroon-deep text-cream"
+      className="relative z-20 bg-maroon-deep text-cream"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
       <div className="container-x flex h-9 items-center justify-between gap-2">
-        <button type="button" onClick={() => go(-1)} aria-label="Previous announcement" className="rounded-full p-1 text-cream/70 transition hover:bg-cream/10 hover:text-cream">
+        <button type="button" onClick={() => go(-1)} aria-label="Previous announcement" className="-ml-2 rounded-full p-2.5 text-cream/70 transition hover:bg-cream/10 hover:text-cream">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <div className="relative h-full flex-1 overflow-hidden text-center" aria-live="polite">
@@ -48,7 +48,7 @@ export function AnnouncementBar({ messages }: { messages: string[] }) {
             </motion.p>
           </AnimatePresence>
         </div>
-        <button type="button" onClick={() => go(1)} aria-label="Next announcement" className="rounded-full p-1 text-cream/70 transition hover:bg-cream/10 hover:text-cream">
+        <button type="button" onClick={() => go(1)} aria-label="Next announcement" className="-mr-2 rounded-full p-2.5 text-cream/70 transition hover:bg-cream/10 hover:text-cream">
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>

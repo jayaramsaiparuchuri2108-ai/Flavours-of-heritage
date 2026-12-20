@@ -1,6 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { isClerkConfigured } from "@/lib/clerk-config";
+import { CLERK_ROUTES, isClerkConfigured } from "@/lib/clerk-config";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
@@ -11,7 +11,11 @@ export default function SignInPage() {
         <p className="eyebrow">Welcome back</p>
         <h1 className="mt-2 font-display text-4xl">Sign in to your heritage pantry</h1>
       </div>
-      {isClerkConfigured ? <SignIn /> : <p className="card max-w-md p-6 text-center text-sm text-ink-soft">Accounts are being set up. You can still shop and check out as a guest.</p>}
+      {isClerkConfigured ? (
+        <SignIn routing="path" path={CLERK_ROUTES.signInUrl} signUpUrl={CLERK_ROUTES.signUpUrl} fallbackRedirectUrl={CLERK_ROUTES.afterAuthUrl} />
+      ) : (
+        <p className="card max-w-md p-6 text-center text-sm text-ink-soft">Accounts are being set up. You can still shop and check out as a guest.</p>
+      )}
     </div>
   );
 }

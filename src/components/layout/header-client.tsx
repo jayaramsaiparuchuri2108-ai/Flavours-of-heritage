@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCart } from "@/components/cart/cart-context";
 import { cn, formatINR } from "@/lib/utils";
 
@@ -292,13 +293,21 @@ export function MobileMenu({
   isAdmin: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+  useEffect(() => setMounted(true), []);
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    // Lets page-level UI (the floating WhatsApp button) step aside while the drawer is open.
+    if (open) document.documentElement.setAttribute("data-menu-open", "");
+    else document.documentElement.removeAttribute("data-menu-open");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.removeAttribute("data-menu-open");
+    };
   }, [open]);
 
   return (
@@ -311,9 +320,13 @@ export function MobileMenu({
       >
         <Menu className="h-5 w-5" />
       </button>
+      {/* Portalled to <body>: inside the sticky header it was trapped in the header's stacking
+          context, so the announcement bar and WhatsApp button could paint over it. */}
+      {mounted &&
+        createPortal(
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-[55] xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-[80] xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <button type="button" aria-label="Close menu" className="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
             <motion.nav
               aria-label="Mobile"
@@ -323,9 +336,9 @@ export function MobileMenu({
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 32 }}
             >
-              <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-cream px-5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
                 <span className="font-display text-2xl font-semibold text-maroon">Menu</span>
-                <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-sand" aria-label="Close menu">
+                <button type="button" onClick={() => setOpen(false)} className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-sand" aria-label="Close menu">
                   <X className="h-5 w-5" />
                 </button>
               </div>
@@ -351,7 +364,7 @@ export function MobileMenu({
                   </li>
                 ))}
               </ul>
-              <div className="mt-auto space-y-2 border-t border-line p-5">
+              <div className="mt-auto space-y-2 border-t border-line p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 {signedIn ? (
                   <>
                     <Link href="/orders" className="btn-outline w-full">
@@ -372,7 +385,9 @@ export function MobileMenu({
             </motion.nav>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
     </>
   );
 }

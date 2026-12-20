@@ -68,7 +68,7 @@ export function VariantPills({
             onClick={() => onSelect(v.id)}
             className={cn(
               "relative rounded-full font-semibold transition-colors",
-              size === "lg" ? "px-5 py-2.5 text-sm" : "px-3 py-1.5 text-xs",
+              size === "lg" ? "px-5 py-2.5 text-sm" : "min-h-9 px-3 py-2 text-xs sm:min-h-0 sm:py-1.5",
               active ? "text-cream" : "text-ink-soft hover:text-ink",
               soldOut && "line-through opacity-40",
             )}

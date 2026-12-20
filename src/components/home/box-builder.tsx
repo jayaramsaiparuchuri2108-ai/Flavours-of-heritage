@@ -76,7 +76,7 @@ export function BoxBuilder({ products }: { products: Product[] }) {
   };
 
   return (
-    <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
       {/* Platter mockup */}
       <div className="relative mx-auto aspect-square w-full max-w-[520px]">
         <div aria-hidden className="absolute inset-[4%] rounded-full bg-[radial-gradient(circle_at_40%_35%,#8B5A2B_0%,#6B3F1D_60%,#4A2A12_100%)] shadow-[0_50px_90px_-40px_rgba(36,22,18,0.8),inset_0_6px_20px_rgba(255,255,255,0.15)]" />
@@ -120,8 +120,8 @@ export function BoxBuilder({ products }: { products: Product[] }) {
       </div>
 
       {/* Picker */}
-      <div>
-        <ul className="grid gap-2.5 sm:grid-cols-2">
+      <div className="min-w-0">
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {options.map((o) => {
             const count = qty[o.v.id] ?? 0;
             return (
@@ -135,11 +135,11 @@ export function BoxBuilder({ products }: { products: Product[] }) {
                     </span>
                   </span>
                   <span className="flex items-center gap-1">
-                    <button type="button" onClick={() => change(o.v.id, -1)} disabled={count === 0} className="flex h-8 w-8 items-center justify-center rounded-full bg-sand transition hover:bg-line disabled:opacity-40" aria-label={`Remove one ${o.p.name}`}>
+                    <button type="button" onClick={() => change(o.v.id, -1)} disabled={count === 0} className="flex h-10 w-10 items-center justify-center rounded-full bg-sand transition sm:h-8 sm:w-8 hover:bg-line disabled:opacity-40" aria-label={`Remove one ${o.p.name}`}>
                       <Minus className="h-3.5 w-3.5" />
                     </button>
                     <span className="w-5 text-center text-sm font-bold tabular-nums">{count}</span>
-                    <button type="button" onClick={() => change(o.v.id, 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-maroon text-cream transition hover:bg-maroon-deep" aria-label={`Add one ${o.p.name}`}>
+                    <button type="button" onClick={() => change(o.v.id, 1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-maroon text-cream sm:h-8 sm:w-8 transition hover:bg-maroon-deep" aria-label={`Add one ${o.p.name}`}>
                       <Plus className="h-3.5 w-3.5" />
                     </button>
                   </span>

@@ -29,19 +29,19 @@ export function SectionHeading({ eyebrow, title, intro, align = "center", action
 
 export function CollectionsGrid({ categories }: { categories: (Category & { count: number })[] }) {
   return (
-    <Stagger className="grid auto-rows-[220px] grid-cols-2 gap-3 sm:auto-rows-[260px] sm:gap-4 lg:grid-cols-4">
+    <Stagger className="grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[260px] sm:gap-4 lg:grid-cols-4">
       {categories.map((c, i) => (
         <StaggerItem key={c.slug} className={cn(i === 0 && "col-span-2 row-span-2", i === 5 && "col-span-2 lg:col-span-4")}>
           <Link href={`/shop?category=${c.slug}`} className="group relative block h-full overflow-hidden rounded-[1.6rem] bg-sand">
-            {c.image && <Image src={c.image} alt="" fill sizes={i === 0 ? "(min-width:1024px) 50vw, 100vw" : "(min-width:1024px) 25vw, 50vw"} className="object-cover transition duration-[1.2s] ease-out group-hover:scale-110" />}
+            {c.image && <Image src={c.image} alt="" fill sizes={i === 0 ? "(min-width:1024px) 50vw, 100vw" : i === 5 ? "(min-width:1280px) 1280px, 100vw" : "(min-width:1024px) 25vw, 50vw"} className="object-cover transition duration-[1.2s] ease-out group-hover:scale-110" />}
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-cream sm:p-6">
-              <div>
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-cream sm:p-6">
+              <div className="min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-gold-soft">{c.count} products</p>
-                <h3 className={cn("mt-1 font-display font-semibold leading-tight", i === 0 ? "text-4xl sm:text-5xl" : "text-2xl sm:text-[1.7rem]")}>{c.name}</h3>
-                {i === 0 && <p className="mt-2 max-w-sm text-sm text-cream/80">{c.description}</p>}
+                <h3 className={cn("mt-1 text-balance font-display font-semibold leading-[1.1]", i === 0 ? "text-[2.1rem] sm:text-5xl" : "text-[1.35rem] sm:text-[1.7rem]")}>{c.name}</h3>
+                {i === 0 && <p className="mt-2 line-clamp-2 max-w-sm text-sm text-cream/80">{c.description}</p>}
               </div>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream/15 backdrop-blur transition group-hover:rotate-45 group-hover:bg-gold group-hover:text-ink">
+              <span className={cn("h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cream/15 backdrop-blur transition group-hover:rotate-45 group-hover:bg-gold group-hover:text-ink", i === 0 || i === 5 ? "flex" : "hidden sm:flex")}>
                 <ArrowUpRight className="h-5 w-5" />
               </span>
             </div>

@@ -109,13 +109,26 @@ export function SiteFooter({ settings }: { settings: StoreSettingsData }) {
           ))}
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-cream/15 py-6 text-xs text-cream/60 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-cream/15 pb-20 pt-6 text-xs text-cream/60 sm:flex-row sm:pb-6">
           <p className="text-center sm:text-left">
             © {new Date().getFullYear()} {settings.business?.legalName || settings.business?.brandName || "Flavours of Heritage"}. All rights reserved.
             {settings.business?.fssai && <span className="block sm:inline sm:before:mx-2 sm:before:content-['·']">FSSAI Lic. No. {settings.business.fssai}</span>}
             {settings.business?.gstin && <span className="block sm:inline sm:before:mx-2 sm:before:content-['·']">GSTIN {settings.business.gstin}</span>}
           </p>
-          <p>Cash on Delivery · UPI · Cards · Free shipping above ₹{settings.freeShippingThreshold}</p>
+          <p className="text-center sm:text-right">
+            Cash on Delivery · UPI · Cards · Free shipping above ₹{settings.freeShippingThreshold}
+            {/* Required attribution for the CC BY-SA 4.0 category photo. */}
+            <span className="mt-1 block text-[10px] text-cream/40">
+              Snacks photo:{" "}
+              <a href="https://commons.wikimedia.org/wiki/File:Chakkuli_snack.jpg" target="_blank" rel="noopener noreferrer" className="underline hover:text-cream/70">
+                Shammisuneel
+              </a>
+              , cropped,{" "}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer license" className="underline hover:text-cream/70">
+                CC BY-SA 4.0
+              </a>
+            </span>
+          </p>
         </div>
       </div>
     </footer>

@@ -120,3 +120,42 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------------------------- First-visit preloader ---------------------------- */
+#foh-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 40%, #7a1c24 0%, #4a0e14 55%, #241612 100%);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.7s cubic-bezier(0.76, 0, 0.24, 1);
+}
+html[data-preloader="off"] #foh-preloader { display: none; }
+html[data-preloader="leaving"] #foh-preloader { clip-path: inset(0 0 100% 0); pointer-events: none; }
+html[data-preloader="on"] { overflow: hidden; }
+.foh-pl-glow {
+  position: absolute;
+  width: 60vmin;
+  height: 60vmin;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(232, 111, 36, 0.55) 0%, rgba(200, 138, 43, 0.25) 40%, transparent 70%);
+  animation: foh-pl-pulse 2s ease-in-out infinite alternate;
+}
+.foh-pl-logo { box-shadow: 0 0 80px -10px rgba(232, 111, 36, 0.8); animation: foh-pl-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.foh-pl-in { animation: foh-pl-rise 0.6s ease-out both; }
+.foh-pl-line { transform-origin: left; animation: foh-pl-draw 0.8s 0.5s ease-out both; }
+@keyframes foh-pl-pulse { from { transform: scale(0.75); opacity: 0.5; } to { transform: scale(1.1); opacity: 0.9; } }
+@keyframes foh-pl-pop { from { transform: scale(0.5) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes foh-pl-rise { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes foh-pl-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------------------------- Route change progress ---------------------------- */
+@keyframes foh-progress { from { transform: scaleX(0); } to { transform: scaleX(0.85); } }
+
+/* Floating WhatsApp button steps aside while the mobile menu drawer is open. */
+html[data-menu-open] .foh-fab { opacity: 0; visibility: hidden; pointer-events: none; }
+.foh-fab { transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease; }

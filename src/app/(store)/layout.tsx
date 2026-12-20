@@ -3,6 +3,7 @@ import { BrandPreloader } from "@/components/brand/brand-preloader";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-context";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { RouteProgress } from "@/components/layout/route-progress";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppFab } from "@/components/layout/whatsapp-fab";
@@ -29,6 +30,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           Skip to content
         </a>
         <BrandPreloader />
+        <RouteProgress />
         <AnnouncementBar messages={settings.announcements} />
         <SiteHeader />
         <main id="main" className="min-h-[60vh]">

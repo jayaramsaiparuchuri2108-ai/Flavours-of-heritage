@@ -1,6 +1,7 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { RouteProgress } from "@/components/layout/route-progress";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { getDb, hasDatabase } from "@/db";
 import { orders, returns } from "@/db/schema";
@@ -27,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const name = user.firstName || user.emailAddresses[0]?.emailAddress || "Admin";
   return (
     <MotionProvider>
+      <RouteProgress />
       <AdminShell adminName={name} pendingCount={pendingCount} returnsCount={returnsCount} dbReady={dbReady}>
         {children}
       </AdminShell>

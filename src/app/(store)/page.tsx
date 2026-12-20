@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +10,14 @@ import { Turntable } from "@/components/home/turntable";
 import { Parallax, Reveal } from "@/components/motion/reveal";
 import { RecipeBrowser } from "@/components/recipes/recipe-browser";
 import { getCategories, getFeaturedReviews, getProducts, getRecipes, getSettings } from "@/lib/data";
+
+/** A hero video under /public that isn't there would 404 on every visit — fall back to the image. */
+function playableVideo(url: string) {
+  if (!url) return "";
+  if (/^https:\/\//.test(url)) return url;
+  const file = path.join(process.cwd(), "public", decodeURIComponent(url.split("?")[0]));
+  return url.startsWith("/") && existsSync(file) ? url : "";
+}
 
 export default async function HomePage() {
   const [settings, categories, products, reviews, recipes] = await Promise.all([getSettings(), getCategories(), getProducts(), getFeaturedReviews(), getRecipes()]);
@@ -20,7 +30,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroVideo videoUrl={settings.heroVideoUrl} imageUrl={settings.heroImageUrl || "/images/hero-kitchen.jpg"} eyebrow={settings.heroEyebrow} title={settings.heroTitle} subtitle={settings.heroSubtitle} />
+      <HeroVideo videoUrl={playableVideo(settings.heroVideoUrl)} imageUrl={settings.heroImageUrl || "/images/hero-kitchen.jpg"} eyebrow={settings.heroEyebrow} title={settings.heroTitle} subtitle={settings.heroSubtitle} />
 
       <section className="container-x -mt-8 relative z-10">
         <div className="rounded-[1.6rem] bg-cream/95 p-3 shadow-[var(--shadow-soft)] ring-1 ring-line backdrop-blur sm:p-4">

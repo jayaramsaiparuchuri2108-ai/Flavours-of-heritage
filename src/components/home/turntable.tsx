@@ -101,7 +101,7 @@ export function Turntable({ products }: { products: Product[] }) {
                   animate={{ scale: isActive ? 1.22 : 0.92 }}
                   transition={{ type: "spring", ...SPRING }}
                 >
-                  {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="110px" loading="eager" className="object-cover" />}
+                  {p.images[0] && <Image src={p.images[0]} alt="" fill sizes="110px" className="object-cover" />}
                 </motion.span>
               </motion.button>
             );

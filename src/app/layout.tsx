@@ -1,7 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
-import { isClerkConfigured } from "@/lib/clerk-config";
+import { CLERK_ROUTES, isClerkConfigured } from "@/lib/clerk-config";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -38,17 +38,24 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#7A1C24",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const document = (
-    <html lang="en-IN" className={`${cormorant.variable} ${jakarta.variable}`}>
+    <html lang="en-IN" className={`${cormorant.variable} ${jakarta.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
   if (!isClerkConfigured) return document;
   return (
     <ClerkProvider
+      signInUrl={CLERK_ROUTES.signInUrl}
+      signUpUrl={CLERK_ROUTES.signUpUrl}
+      signInFallbackRedirectUrl={CLERK_ROUTES.afterAuthUrl}
+      signUpFallbackRedirectUrl={CLERK_ROUTES.afterAuthUrl}
       appearance={{
         variables: {
           colorPrimary: "#7A1C24",

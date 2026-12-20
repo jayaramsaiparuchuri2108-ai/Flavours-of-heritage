@@ -17,14 +17,17 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 type RevealProps = HTMLMotionProps<"div"> & { delay?: number; y?: number; amount?: number };
 
 /** Fades + lifts its children into view once (viewport amount 0.2). */
-export function Reveal({ children, delay = 0, y = 28, amount = 0.2, ...rest }: RevealProps) {
+/** Starts ~120px before the element scrolls in, so phones never see an empty gap. */
+const EARLY = "0px 0px 120px 0px";
+
+export function Reveal({ children, delay = 0, y = 20, amount = 0.01, ...rest }: RevealProps) {
   const reduce = useReducedMotion();
   return (
     <motion.div
       initial={reduce ? { opacity: 0 } : { opacity: 0, y }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, amount }}
-      transition={{ duration: reduce ? 0.2 : 0.75, delay, ease: EASE }}
+      viewport={{ once: true, amount, margin: EARLY }}
+      transition={{ duration: reduce ? 0.2 : 0.55, delay, ease: EASE }}
       {...rest}
     >
       {children}
@@ -34,20 +37,20 @@ export function Reveal({ children, delay = 0, y = 28, amount = 0.2, ...rest }: R
 
 const containerVariants: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.06, delayChildren: 0 } },
 };
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } },
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
 };
 const itemVariantsReduced: Variants = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { duration: 0.2 } },
 };
 
-export function Stagger({ children, amount = 0.2, ...rest }: HTMLMotionProps<"div"> & { amount?: number }) {
+export function Stagger({ children, amount = 0.01, ...rest }: HTMLMotionProps<"div"> & { amount?: number }) {
   return (
-    <motion.div variants={containerVariants} initial="hidden" whileInView="show" viewport={{ once: true, amount }} {...rest}>
+    <motion.div variants={containerVariants} initial="hidden" whileInView="show" viewport={{ once: true, amount, margin: EARLY }} {...rest}>
       {children}
     </motion.div>
   );
