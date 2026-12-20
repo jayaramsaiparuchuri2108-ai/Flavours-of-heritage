@@ -3,17 +3,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedCounter, Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { getCategories, getProducts } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Our story", description: "How a notebook of family recipes from an Andhra kitchen became Flavours of Heritage." };
 
 const CHAPTERS = [
-  { year: "1962", title: "Ammamma's first jaadi", text: "In a courtyard near Guntur, our grandmother cured her first batch of avakaya in a ceramic jaadi — mustard pounded by hand, mangoes chosen one by one at the weekly santha.", image: "/images/products/mango-pickle.jpg" },
-  { year: "1990s", title: "A recipe notebook", text: "Her daughters wrote every measure into a notebook: gongura for monsoon, karam podis for the exam season, ariselu for Sankranti. The notebook travelled to every new home.", image: "/images/products/gongura-pickle.jpg" },
-  { year: "2024", title: "Flavours of Heritage", text: "We started sharing jars with friends abroad who missed home. Within months, families across India were asking for the same taste — so we built a small kitchen around the notebook.", image: "/images/products/ariselu.jpg" },
+  { year: "Roots", title: "Ammamma's jaadi", text: "It starts with the avakaya our grandmother cured in a ceramic jaadi — mustard pounded by hand, mangoes chosen one by one.", image: "/images/products/mango-pickle.jpg" },
+  { year: "Recipes", title: "A recipe notebook", text: "Every measure went into a family notebook: gongura for monsoon, karam podis for busy mornings, ariselu for Sankranti.", image: "/images/products/gongura-pickle.jpg" },
+  { year: "2024", title: "Flavours of Heritage", text: "We registered Flavours of Heritage with FSSAI and began cooking those recipes in small batches for customers across India.", image: "/images/products/ariselu.jpg" },
   { year: "Today", title: "Still made by hand", text: "Small batches, cold-pressed oils, sun-dried chillies, no preservatives. Every jar is packed to order, the way it always was.", image: "/images/products/nalla-karam.png" },
 ];
 
-export default function OurStoryPage() {
+export default async function OurStoryPage() {
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-cream">
@@ -27,7 +29,7 @@ export default function OurStoryPage() {
           <Reveal className="max-w-3xl">
             <p className="eyebrow !text-gold-soft">Our story</p>
             <h1 className="mt-4 font-display text-5xl font-medium leading-[1.02] sm:text-7xl">
-              A notebook of recipes, <em className="text-gold-soft">three generations</em> deep.
+              A notebook of recipes, <em className="text-gold-soft">cooked the family way</em>.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-cream/80">Flavours of Heritage is a family kitchen from Andhra Pradesh, bottling the pickles, podis and sweets we grew up on.</p>
           </Reveal>
@@ -57,10 +59,10 @@ export default function OurStoryPage() {
       <section className="bg-maroon py-20 text-cream">
         <Stagger className="container-x grid grid-cols-2 gap-8 text-center lg:grid-cols-4">
           {[
-            { v: 34, s: "+", l: "Heritage recipes" },
-            { v: 12000, s: "+", l: "Jars shipped" },
-            { v: 28, s: "", l: "States delivered to" },
+            { v: products.length, s: "", l: "Recipes in the pantry" },
+            { v: categories.length, s: "", l: "Categories" },
             { v: 100, s: "%", l: "Handmade" },
+            { v: 0, s: "", l: "Preservatives added" },
           ].map((x) => (
             <StaggerItem key={x.l}>
               <p className="font-display text-6xl font-semibold">

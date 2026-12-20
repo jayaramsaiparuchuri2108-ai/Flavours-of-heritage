@@ -67,7 +67,7 @@ export default async function HomePage() {
       </section>
 
       <section className="container-x py-20 sm:py-28">
-        <CraftStory />
+        <CraftStory productCount={products.length} categoryCount={categories.length} />
       </section>
 
       <section className="relative isolate overflow-hidden py-28 text-cream sm:py-36">
@@ -80,19 +80,22 @@ export default async function HomePage() {
         <Reveal className="container-x max-w-3xl">
           <p className="eyebrow !text-gold-soft">Festive specials</p>
           <h2 className="mt-3 font-display text-5xl font-medium leading-[1.02] sm:text-6xl">Sankranti sweets, packed with ghee &amp; nostalgia.</h2>
-          <p className="mt-5 max-w-xl text-cream/80">Ariselu, chekkalu, boondhi and karappusa — order early, our festive batches sell out every year.</p>
+          <p className="mt-5 max-w-xl text-cream/80">Ariselu, chekkalu, boondhi and karappusa — order early, festive batches are made in small quantities.</p>
           <Link href="/shop?category=sweets,kharas" className="btn-gold mt-8">
             Shop festive treats <ArrowRight className="h-4 w-4" />
           </Link>
         </Reveal>
       </section>
 
-      <section className="py-20 sm:py-28" aria-labelledby="reviews">
-        <div className="container-x">
-          <SectionHeading eyebrow="Trusted by families" title={<span id="reviews">Letters from our tables</span>} intro="Thousands of homes across India — and a few abroad — start their meals with our jars." />
-        </div>
-        <Testimonials reviews={reviews} />
-      </section>
+      {/* Only real, approved customer reviews marked "featured" in Admin → Content. Hidden until there are some. */}
+      {reviews.length > 0 && (
+        <section className="py-20 sm:py-28" aria-labelledby="reviews">
+          <div className="container-x">
+            <SectionHeading eyebrow="From our customers" title={<span id="reviews">Letters from our tables</span>} intro="Reviews from people who have ordered from our kitchen." />
+          </div>
+          <Testimonials reviews={reviews} />
+        </section>
+      )}
 
       <section className="container-x pb-8" aria-labelledby="recipes">
         <SectionHeading

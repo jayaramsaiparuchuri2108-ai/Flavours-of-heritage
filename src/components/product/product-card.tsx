@@ -61,9 +61,11 @@ export function ProductCard({ product, priority, idPrefix = "card" }: { product:
           <h3 className="font-display text-[1.35rem] font-semibold leading-tight text-ink transition group-hover:text-maroon">{product.name}</h3>
         </Link>
         {product.teluguName && <p className="mt-0.5 text-xs text-ink-muted">{product.teluguName}</p>}
-        <div className="mt-2">
-          <RatingStars rating={product.rating} count={product.reviewCount} />
-        </div>
+        {product.reviewCount > 0 && (
+          <div className="mt-2">
+            <RatingStars rating={product.rating} count={product.reviewCount} />
+          </div>
+        )}
 
         <div className="mt-4">
           <VariantPills variants={product.variants} selectedId={variant?.id ?? 0} onSelect={setVariantId} groupId={`${idPrefix}-${product.id}`} />

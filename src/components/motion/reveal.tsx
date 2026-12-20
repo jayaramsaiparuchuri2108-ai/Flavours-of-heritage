@@ -70,17 +70,26 @@ export function AnimatedCounter({ value, suffix = "", prefix = "", duration = 1.
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useReducedMotion();
-  const [display, setDisplay] = useState(0);
+  // Server HTML (search engines, link previews, no-JS) carries the real number. Only once the page
+  // is running, and only while the counter is still off-screen, is it reset to 0 so it can count up.
+  const [display, setDisplay] = useState(value);
+  const armed = useRef(false);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setDisplay(value);
-      return;
+    const el = ref.current;
+    if (reduce || !el) return;
+    if (el.getBoundingClientRect().top > window.innerHeight) {
+      armed.current = true;
+      setDisplay(0);
     }
+  }, [reduce]);
+
+  useEffect(() => {
+    if (!inView || !armed.current) return;
+    armed.current = false;
     const controls = animate(0, value, { duration, ease: EASE, onUpdate: (v) => setDisplay(Math.round(v)) });
     return () => controls.stop();
-  }, [inView, value, duration, reduce]);
+  }, [inView, value, duration]);
 
   return (
     <span ref={ref} className="tabular-nums">

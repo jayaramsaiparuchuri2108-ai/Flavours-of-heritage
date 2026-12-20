@@ -177,12 +177,13 @@ export function ProductTabs({ bestSellers, newArrivals }: { bestSellers: Product
 
 /* ------------------------------- Craft story ------------------------------ */
 
-export function CraftStory() {
+export function CraftStory({ productCount, categoryCount }: { productCount: number; categoryCount: number }) {
+  // Only figures that come from the live catalogue or describe how every jar is made.
   const stats = [
-    { value: 34, suffix: "+", label: "Heritage recipes" },
-    { value: 12000, suffix: "+", label: "Jars delivered" },
-    { value: 3, suffix: "", label: "Generations of cooks" },
-    { value: 0, suffix: "", label: "Preservatives added", prefix: "" },
+    { value: productCount, suffix: "", label: "Recipes in the pantry" },
+    { value: categoryCount, suffix: "", label: "Categories" },
+    { value: 100, suffix: "%", label: "Handmade" },
+    { value: 0, suffix: "", label: "Preservatives added" },
   ];
   const steps = [
     { n: "01", title: "Sourced at the mandi", text: "Guntur chillies, Rajahmundry mangoes and Godavari gongura — picked by hand each season." },
@@ -201,10 +202,8 @@ export function CraftStory() {
           </div>
         </Reveal>
         <div className="absolute -left-3 top-8 rounded-2xl bg-maroon px-5 py-4 text-cream shadow-xl sm:-left-6">
-          <p className="font-display text-4xl font-semibold leading-none">
-            <AnimatedCounter value={1962} />
-          </p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-gold-soft">Ammamma&apos;s first jar</p>
+          <p className="font-display text-3xl font-semibold leading-none">Small batch</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-gold-soft">Packed to order</p>
         </div>
       </div>
 

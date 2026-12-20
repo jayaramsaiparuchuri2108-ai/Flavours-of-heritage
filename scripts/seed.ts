@@ -65,8 +65,8 @@ async function main() {
       isBestseller: !!p.bestseller,
       isNewArrival: !!p.newArrival,
       isActive: true,
-      rating: p.rating ?? 47,
-      reviewCount: p.reviewCount ?? 20 + ((i * 7) % 60),
+      rating: 0,
+      reviewCount: 0,
       popularity: p.popularity,
     };
     const [row] = await db

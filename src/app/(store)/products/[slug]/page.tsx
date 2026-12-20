@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: Params) {
           <h1 className="mt-2 font-display text-5xl font-medium leading-[1.02] sm:text-6xl">{product.name}</h1>
           {product.teluguName && <p className="mt-1 text-xl text-gold">{product.teluguName}</p>}
           <div className="mt-4 flex flex-wrap items-center gap-5">
-            <RatingStars rating={product.rating} count={product.reviewCount} size="md" />
+            {product.reviewCount > 0 && <RatingStars rating={product.rating} count={product.reviewCount} size="md" />}
             {product.spiceLevel > 0 && <SpiceMeter level={product.spiceLevel} />}
           </div>
           <p className="mt-6 text-lg leading-relaxed text-ink-soft">{product.shortDescription}</p>
@@ -149,21 +149,27 @@ export default async function ProductPage({ params }: Params) {
           <div>
             <p className="eyebrow">Reviews</p>
             <h2 id="reviews-heading" className="mt-2 font-display text-4xl">
-              What families say
+              What customers say
             </h2>
-            <div className="mt-4 flex items-center gap-4">
-              <span className="font-display text-6xl font-semibold text-maroon">{(product.rating / 10).toFixed(1)}</span>
-              <div>
-                <RatingStars rating={product.rating} size="md" />
-                <p className="mt-1 text-sm text-ink-muted">Based on {product.reviewCount} ratings</p>
+            {product.reviewCount > 0 ? (
+              <div className="mt-4 flex items-center gap-4">
+                <span className="font-display text-6xl font-semibold text-maroon">{(product.rating / 10).toFixed(1)}</span>
+                <div>
+                  <RatingStars rating={product.rating} size="md" />
+                  <p className="mt-1 text-sm text-ink-muted">
+                    Based on {product.reviewCount} {product.reviewCount === 1 ? "review" : "reviews"}
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <p className="mt-4 text-sm text-ink-muted">No ratings yet. Tried this jar? Your review helps other families choose.</p>
+            )}
             <div className="mt-8">
               <ReviewForm productId={product.id} signedIn={!!user} />
             </div>
           </div>
           <ul className="space-y-4">
-            {reviews.length === 0 && <li className="card p-6 text-sm text-ink-muted">No written reviews yet — be the first to share yours.</li>}
+            {reviews.length === 0 && <li className="card p-6 text-sm text-ink-muted">No reviews yet — be the first to share yours.</li>}
             {reviews.map((r) => (
               <li key={r.id} className="card p-6">
                 <div className="flex items-center justify-between gap-3">
