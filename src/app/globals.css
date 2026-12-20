@@ -156,6 +156,6 @@ html[data-preloader="on"] { overflow: hidden; }
 /* ---------------------------- Route change progress ---------------------------- */
 @keyframes foh-progress { from { transform: scaleX(0); } to { transform: scaleX(0.85); } }
 
-/* Floating WhatsApp button steps aside while the mobile menu drawer is open. */
-html[data-menu-open] .foh-fab { opacity: 0; visibility: hidden; pointer-events: none; }
-.foh-fab { transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease; }
+/* Floating WhatsApp button is removed instantly while the mobile menu drawer is open.
+   display:none (not opacity) because its Framer Motion entrance sets an inline opacity. */
+html[data-menu-open] .foh-fab { display: none !important; }
