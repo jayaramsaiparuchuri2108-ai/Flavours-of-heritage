@@ -21,6 +21,6 @@ export const POST = handle(async (req: Request) => {
   const product = await db.query.products.findFirst({ where: eq(products.id, body.productId) });
   if (!product) return jsonError("Product not found.", 404);
   const name = [user.firstName, user.lastName?.charAt(0)].filter(Boolean).join(" ") || "Verified customer";
-  await db.insert(reviews).values({ productId: product.id, userId: user.id, name, location: body.location, rating: body.rating, comment: body.comment, isApproved: false });
+  await db.insert(reviews).values({ productId: product.id, userId: user.id, name, location: body.location, rating: body.rating, comment: body.comment, isApproved: false, status: "pending", source: "website" });
   return NextResponse.json({ ok: true, message: "Thank you! Your review will appear once our team approves it." });
 });

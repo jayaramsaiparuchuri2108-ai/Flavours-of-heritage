@@ -9,7 +9,7 @@ import { CategoryShortcuts, CollectionsGrid, CraftStory, OfferRibbon, ProductTab
 import { Turntable } from "@/components/home/turntable";
 import { Parallax, Reveal } from "@/components/motion/reveal";
 import { RecipeBrowser } from "@/components/recipes/recipe-browser";
-import { getCategories, getFeaturedReviews, getProducts, getRecipes, getSettings } from "@/lib/data";
+import { getBusinessProfile, getCategories, getFeaturedReviews, getProducts, getRecipes, getSettings } from "@/lib/data";
 
 /** A hero video under /public that isn't there would 404 on every visit — fall back to the image. */
 function playableVideo(url: string) {
@@ -20,7 +20,7 @@ function playableVideo(url: string) {
 }
 
 export default async function HomePage() {
-  const [settings, categories, products, reviews, recipes] = await Promise.all([getSettings(), getCategories(), getProducts(), getFeaturedReviews(), getRecipes()]);
+  const [settings, categories, products, reviews, recipes, business] = await Promise.all([getSettings(), getCategories(), getProducts(), getFeaturedReviews(), getRecipes(), getBusinessProfile()]);
 
   const featured = products.filter((p) => p.isFeatured);
   const bestSellers = products.filter((p) => p.isBestseller);
@@ -87,15 +87,17 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      {/* Only real, approved customer reviews marked "featured" in Admin → Content. Hidden until there are some. */}
-      {reviews.length > 0 && (
-        <section className="py-20 sm:py-28" aria-labelledby="reviews">
-          <div className="container-x">
-            <SectionHeading eyebrow="From our customers" title={<span id="reviews">Letters from our tables</span>} intro="Reviews from people who have ordered from our kitchen." />
-          </div>
-          <Testimonials reviews={reviews} />
-        </section>
-      )}
+      {/* Approved + featured reviews (Google and website), chosen in Admin → Reviews. With none yet, just the invite. */}
+      <section className={reviews.length > 0 ? "py-20 sm:py-28" : "py-14"} aria-labelledby="reviews">
+        <div className="container-x">
+          <SectionHeading
+            eyebrow="From our customers"
+            title={<span id="reviews">{reviews.length > 0 ? "Letters from our tables" : "Tried our jars?"}</span>}
+            intro={reviews.length > 0 ? "Real reviews from people who have ordered from our kitchen." : "Your review helps other families find honest, homemade Andhra food."}
+          />
+        </div>
+        <Testimonials reviews={reviews} googleReviewUrl={business.googleReviewUrl} />
+      </section>
 
       <section className="container-x pb-8" aria-labelledby="recipes">
         <SectionHeading

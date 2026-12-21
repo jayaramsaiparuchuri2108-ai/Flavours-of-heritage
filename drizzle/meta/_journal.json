@@ -22,6 +22,13 @@
       "when": 1797781729518,
       "tag": "0002_razorpay_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797839539041,
+      "tag": "0003_google_reviews",
+      "breakpoints": true
     }
   ]
 }

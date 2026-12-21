@@ -168,6 +168,12 @@ export const ProfileInput = z.object({
   amazonUrl: optionalUrl,
   flipkartUrl: optionalUrl,
   googleBusinessUrl: optionalUrl,
+  googleReviewUrl: optionalUrl,
+  googlePlaceId: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^[A-Za-z0-9_-]{10,300}$/.test(v), "Paste the Place ID (it usually starts with ChIJ), not a link.")
+    .default(""),
 });
 
 export const STOCK_REASONS = ["restock", "correction", "damaged", "expired", "return", "other"] as const;

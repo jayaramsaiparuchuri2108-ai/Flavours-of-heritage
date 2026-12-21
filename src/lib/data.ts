@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
-import { fssaiNumber } from "./compliance";
+import { DEFAULT_GOOGLE_REVIEW_URL, fssaiNumber } from "./compliance";
 import { getDb, hasDatabase } from "@/db";
 import { cachedRead } from "@/lib/cache";
 import {
@@ -124,6 +124,8 @@ export async function getBusinessProfile(): Promise<BusinessProfile> {
     amazonUrl: b?.amazonUrl ?? "",
     flipkartUrl: b?.flipkartUrl ?? "",
     googleBusinessUrl: b?.googleBusinessUrl ?? "",
+    googleReviewUrl: b?.googleReviewUrl || DEFAULT_GOOGLE_REVIEW_URL,
+    googlePlaceId: b?.googlePlaceId ?? "",
   };
 }
 
@@ -186,14 +188,20 @@ export const getFeaturedReviews = cachedRead("featured-reviews", ["content"], as
         comment: r.comment,
         isApproved: true,
         isFeatured: true,
+        source: "website" as const,
+        status: "approved" as const,
+        externalId: null,
+        authorPhotoUrl: null,
+        authorUrl: null,
+        publishedAt: null,
         createdAt: epoch,
       }));
   }
   return getDb()
     .select()
     .from(reviews)
-    .where(and(eq(reviews.isFeatured, true), eq(reviews.isApproved, true)))
-    .orderBy(desc(reviews.createdAt))
+    .where(and(eq(reviews.isFeatured, true), eq(reviews.status, "approved")))
+    .orderBy(desc(sql`coalesce(${reviews.publishedAt}, ${reviews.createdAt})`))
     .limit(12);
 });
 
@@ -211,13 +219,19 @@ export const getProductReviews = cachedRead("product-reviews", ["content"], asyn
         comment: r.comment,
         isApproved: true,
         isFeatured: false,
+        source: "website" as const,
+        status: "approved" as const,
+        externalId: null,
+        authorPhotoUrl: null,
+        authorUrl: null,
+        publishedAt: null,
         createdAt: epoch,
       }));
   }
   return getDb()
     .select()
     .from(reviews)
-    .where(and(eq(reviews.productId, productId), eq(reviews.isApproved, true)))
+    .where(and(eq(reviews.productId, productId), eq(reviews.status, "approved")))
     .orderBy(desc(reviews.createdAt))
     .limit(30);
 });

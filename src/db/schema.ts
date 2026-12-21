@@ -23,6 +23,8 @@ export const orderStatusEnum = pgEnum("order_status", [
 export const paymentMethodEnum = pgEnum("payment_method", ["cod", "online"]);
 export const paymentStatusEnum = pgEnum("payment_status", ["pending", "paid", "refunded", "failed"]);
 export const discountTypeEnum = pgEnum("discount_type", ["percent", "flat"]);
+export const reviewSourceEnum = pgEnum("review_source", ["website", "google"]);
+export const reviewStatusEnum = pgEnum("review_status", ["pending", "approved", "rejected"]);
 /** Returns are deliberately limited to one reason. Adding a value here is a business decision, not a refactor. */
 export const returnReasonEnum = pgEnum("return_reason", ["wrong_product"]);
 export const returnStatusEnum = pgEnum("return_status", ["requested", "approved", "rejected", "received", "resolved"]);
@@ -103,11 +105,21 @@ export const reviews = pgTable(
   location: text("location").notNull().default(""),
   rating: integer("rating").notNull().default(5),
   comment: text("comment").notNull(),
+  /** Kept in step with `status === "approved"` for older queries; `status` is the source of truth. */
   isApproved: boolean("is_approved").notNull().default(false),
   isFeatured: boolean("is_featured").notNull().default(false),
+  source: reviewSourceEnum("source").notNull().default("website"),
+  status: reviewStatusEnum("status").notNull().default("approved"),
+  /** Google review resource name (places/…/reviews/…), so re-syncing never duplicates. */
+  externalId: text("external_id").unique(),
+  authorPhotoUrl: text("author_photo_url"),
+  /** Reviewer's Google profile link — Google requires this attribution when showing the review. */
+  authorUrl: text("author_url"),
+  /** When the review was originally posted (Google's publishTime). */
+  publishedAt: timestamp("published_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("reviews_product_idx").on(t.productId, t.isApproved)],
+  (t) => [index("reviews_product_idx").on(t.productId, t.isApproved), index("reviews_status_featured_idx").on(t.status, t.isFeatured)],
 );
 
 export const recipes = pgTable("recipes", {
@@ -321,6 +333,10 @@ export type BusinessProfile = {
   amazonUrl: string;
   flipkartUrl: string;
   googleBusinessUrl: string;
+  /** Public "leave a review" link shown on the homepage. */
+  googleReviewUrl?: string;
+  /** Google Places "ChIJ…" id used to sync reviews (falls back to GOOGLE_PLACE_ID). */
+  googlePlaceId?: string;
 };
 
 export const storeSettings = pgTable("store_settings", {

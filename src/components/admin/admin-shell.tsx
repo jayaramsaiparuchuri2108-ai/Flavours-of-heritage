@@ -2,7 +2,7 @@
 
 import { UserButton } from "@clerk/nextjs";
 import { AnimatePresence, motion } from "framer-motion";
-import { BadgePercent, Boxes, Building2, ExternalLink, FolderTree, LayoutDashboard, Menu, Newspaper, Package, PackageX, ShoppingCart, Users, X } from "lucide-react";
+import { BadgePercent, Boxes, Building2, ExternalLink, FolderTree, LayoutDashboard, Menu, MessageSquareQuote, Newspaper, Package, PackageX, ShoppingCart, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -16,13 +16,14 @@ const NAV = [
   { href: "/admin/inventory", label: "Inventory", Icon: Boxes },
   { href: "/admin/returns", label: "Returns", Icon: PackageX },
   { href: "/admin/categories", label: "Categories", Icon: FolderTree },
+  { href: "/admin/reviews", label: "Reviews", Icon: MessageSquareQuote },
   { href: "/admin/coupons", label: "Coupons & Spin", Icon: BadgePercent },
   { href: "/admin/content", label: "Content & Settings", Icon: Newspaper },
   { href: "/admin/customers", label: "Customers", Icon: Users },
   { href: "/admin/profile", label: "Business profile", Icon: Building2 },
 ];
 
-export function AdminShell({ children, adminName, pendingCount, returnsCount = 0, dbReady }: { children: React.ReactNode; adminName: string; pendingCount: number; returnsCount?: number; dbReady: boolean }) {
+export function AdminShell({ children, adminName, pendingCount, returnsCount = 0, reviewsCount = 0, dbReady }: { children: React.ReactNode; adminName: string; pendingCount: number; returnsCount?: number; reviewsCount?: number; dbReady: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
@@ -38,6 +39,7 @@ export function AdminShell({ children, adminName, pendingCount, returnsCount = 0
           <span className="relative flex-1">{label}</span>
           {href === "/admin/orders" && pendingCount > 0 && <span className="relative rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-ink">{pendingCount}</span>}
           {href === "/admin/returns" && returnsCount > 0 && <span className="relative rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-ink" title="Awaiting review">{returnsCount}</span>}
+          {href === "/admin/reviews" && reviewsCount > 0 && <span className="relative rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold text-ink" title="Awaiting moderation">{reviewsCount}</span>}
         </Link>
       ))}
       <div className="mt-auto space-y-1 border-t border-cream/10 pt-3">

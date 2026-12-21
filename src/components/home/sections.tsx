@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Candy, Cookie, Drumstick, Flame, Leaf, Quote, Soup, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Candy, Cookie, Drumstick, Flame, Leaf, Quote, Soup, Sparkles, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -251,31 +251,75 @@ export function CraftStory({ productCount, categoryCount }: { productCount: numb
 
 /* ------------------------------ Testimonials ------------------------------ */
 
-export function Testimonials({ reviews }: { reviews: Review[] }) {
-  if (reviews.length === 0) return null;
-  const loop = [...reviews, ...reviews];
-  return (
-    <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream to-transparent sm:w-32" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream to-transparent sm:w-32" />
-      <ul className="flex w-max animate-marquee gap-5 py-4 hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:animate-none">
-        {loop.map((r, i) => (
-          <li key={`${r.id}-${i}`} aria-hidden={i >= reviews.length} className={cn("w-[320px] shrink-0 sm:w-[380px]", i >= reviews.length && "motion-reduce:hidden")}>
-            <figure className="card h-full p-6">
-              <Quote className="h-7 w-7 text-gold/60" aria-hidden />
-              <RatingStars rating={r.rating} />
-              <blockquote className="mt-3 font-display text-xl leading-snug text-ink">“{r.comment}”</blockquote>
-              <figcaption className="mt-5 flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-maroon font-display text-lg text-cream">{r.name.charAt(0)}</span>
-                <span>
-                  <span className="block text-sm font-semibold">{r.name}</span>
-                  <span className="text-xs text-ink-muted">{r.location}</span>
-                </span>
-              </figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
+function relativeDate(value: Date | string) {
+  const d = new Date(value);
+  const days = Math.round((Date.now() - d.getTime()) / 86_400_000);
+  const rtf = new Intl.RelativeTimeFormat("en-IN", { numeric: "auto" });
+  if (days < 1) return "today";
+  if (days < 30) return rtf.format(-days, "day");
+  if (days < 365) return rtf.format(-Math.round(days / 30), "month");
+  return rtf.format(-Math.round(days / 365), "year");
+}
+
+export function Testimonials({ reviews, googleReviewUrl }: { reviews: Review[]; googleReviewUrl?: string }) {
+  const cta = googleReviewUrl ? (
+    <div className="container-x mt-8 flex justify-center">
+      <a href={googleReviewUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">
+        <Star className="h-4 w-4 fill-gold text-gold" aria-hidden /> Leave us a review on Google <ArrowUpRight className="h-4 w-4" aria-hidden />
+      </a>
     </div>
+  ) : null;
+  if (reviews.length === 0) return cta;
+  // Short lists don't need a marquee; repeat only when there's enough to scroll.
+  const marquee = reviews.length >= 3;
+  const loop = marquee ? [...reviews, ...reviews] : reviews;
+  return (
+    <>
+      <div className="relative overflow-hidden">
+        {marquee && <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream to-transparent sm:w-32" />}
+        {marquee && <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream to-transparent sm:w-32" />}
+        <ul className={cn("flex gap-5 py-4", marquee ? "w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:animate-none" : "container-x flex-wrap justify-center")}>
+          {loop.map((r, i) => {
+            const date = r.publishedAt ?? r.createdAt;
+            return (
+              <li key={`${r.id}-${i}`} aria-hidden={i >= reviews.length} className={cn("w-[320px] shrink-0 sm:w-[380px]", i >= reviews.length && "motion-reduce:hidden")}>
+                <figure className="card flex h-full flex-col p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <RatingStars rating={r.rating} />
+                    {r.source === "google" && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sand px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+                        <Quote className="h-3 w-3 text-gold" aria-hidden /> Google Review
+                      </span>
+                    )}
+                  </div>
+                  {r.comment && <blockquote className="mt-3 line-clamp-6 font-display text-xl leading-snug text-ink">“{r.comment}”</blockquote>}
+                  <figcaption className="mt-auto flex items-center gap-3 pt-5">
+                    {r.authorPhotoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.authorPhotoUrl} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" className="h-10 w-10 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-maroon font-display text-lg text-cream">{r.name.charAt(0)}</span>
+                    )}
+                    <span className="min-w-0">
+                      {r.authorUrl ? (
+                        <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" tabIndex={i >= reviews.length ? -1 : undefined} className="block truncate text-sm font-semibold hover:underline">
+                          {r.name}
+                        </a>
+                      ) : (
+                        <span className="block truncate text-sm font-semibold">{r.name}</span>
+                      )}
+                      <time dateTime={new Date(date).toISOString()} title={new Date(date).toDateString()} suppressHydrationWarning className="text-xs text-ink-muted">
+                        {[r.location, relativeDate(date)].filter(Boolean).join(" · ")}
+                      </time>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {cta}
+    </>
   );
 }

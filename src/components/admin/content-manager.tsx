@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Pencil, Plus, Star, Trash2 } from "lucide-react";
 import Image from "next/image";
@@ -13,7 +14,7 @@ type Tab = "settings" | "recipes" | "reviews";
 
 export function ContentManager({ settings, recipes, reviews, productOptions }: { settings: StoreSettingsData; recipes: Recipe[]; reviews: ReviewRow[]; productOptions: { slug: string; name: string }[] }) {
   const [tab, setTab] = useState<Tab>("settings");
-  const pending = reviews.filter((r) => !r.isApproved).length;
+  const pending = reviews.filter((r) => r.status === "pending").length;
   const tabs: { key: Tab; label: string; badge?: number }[] = [
     { key: "settings", label: "Store & hero" },
     { key: "recipes", label: "Recipes" },
@@ -35,7 +36,16 @@ export function ContentManager({ settings, recipes, reviews, productOptions }: {
       </div>
       {tab === "settings" && <SettingsForm initial={settings} />}
       {tab === "recipes" && <RecipesPanel recipes={recipes} productOptions={productOptions} />}
-      {tab === "reviews" && <ReviewsPanel reviews={reviews} />}
+      {tab === "reviews" && (
+        <Panel title="Customer reviews">
+          <div className="p-5 text-sm text-ink-soft">
+            Reviews now have their own page, with Google review sync, approve/reject and homepage featuring.{" "}
+            <Link href="/admin/reviews" className="font-semibold text-maroon underline">
+              Open Reviews{pending ? ` (${pending} awaiting)` : ""}
+            </Link>
+          </div>
+        </Panel>
+      )}
     </>
   );
 }
@@ -272,54 +282,3 @@ function RecipesPanel({ recipes, productOptions }: { recipes: Recipe[]; productO
   );
 }
 
-function ReviewsPanel({ reviews }: { reviews: ReviewRow[] }) {
-  const [filter, setFilter] = useState<"all" | "pending" | "featured">("pending");
-  const { run, busy, error } = useMutation();
-  const list = reviews.filter((r) => (filter === "pending" ? !r.isApproved : filter === "featured" ? r.isFeatured : true));
-  return (
-    <Panel
-      title="Customer reviews"
-      action={
-        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="input !w-auto !py-1.5 text-xs" aria-label="Filter reviews">
-          <option value="pending">Awaiting approval</option>
-          <option value="featured">Featured on homepage</option>
-          <option value="all">All reviews</option>
-        </select>
-      }
-    >
-      <div className="px-5 pt-4">
-        <ErrorNote error={error} />
-      </div>
-      {list.length === 0 ? (
-        <EmptyState title="Nothing here" text={filter === "pending" ? "All reviews are moderated." : undefined} />
-      ) : (
-        <ul className="divide-y divide-line">
-          {list.map((r) => (
-            <li key={r.id} className="grid gap-3 px-5 py-4 lg:grid-cols-[1fr_auto]">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-semibold">{r.name}</span>
-                  {r.location && <span className="text-ink-muted">· {r.location}</span>}
-                  <span className="inline-flex">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={cn("h-3.5 w-3.5", i < r.rating ? "fill-gold text-gold" : "text-line")} />
-                    ))}
-                  </span>
-                  <span className="text-xs text-ink-muted">{formatDate(r.createdAt)}</span>
-                  {r.productName ? <Badge>{r.productName}</Badge> : <Badge tone="brand">Store review</Badge>}
-                  {!r.isApproved && <Badge tone="warn">Pending</Badge>}
-                </div>
-                <p className="mt-1.5 text-sm text-ink-soft">{r.comment}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-4">
-                <Switch label="Approved" checked={r.isApproved} disabled={busy} onChange={(v) => run(() => adminFetch(`/api/admin/reviews/${r.id}`, "PATCH", { isApproved: v }))} />
-                <Switch label="Featured" checked={r.isFeatured} disabled={busy} onChange={(v) => run(() => adminFetch(`/api/admin/reviews/${r.id}`, "PATCH", { isFeatured: v, ...(v ? { isApproved: true } : {}) }))} />
-                <DeleteButton busy={busy} onConfirm={() => run(() => adminFetch(`/api/admin/reviews/${r.id}`, "DELETE"))} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}

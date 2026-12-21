@@ -105,6 +105,8 @@ export function ProfileManager({ profile, dbReady }: { profile: BusinessProfile;
             {text("youtubeUrl", "YouTube", { type: "url" })}
             {text("xUrl", "X (Twitter)", { type: "url" })}
             {text("googleBusinessUrl", "Google Business profile", { type: "url" })}
+            {text("googleReviewUrl", "Google “Leave a review” link", { type: "url", hint: "Shown on the homepage reviews section." })}
+            {text("googlePlaceId", "Google Place ID (for review sync)", { placeholder: "ChIJ…", hint: "From Google's Place ID Finder. A share link won't work here." })}
             {text("amazonUrl", "Amazon storefront", { type: "url" })}
             {text("flipkartUrl", "Flipkart storefront", { type: "url" })}
           </div>
