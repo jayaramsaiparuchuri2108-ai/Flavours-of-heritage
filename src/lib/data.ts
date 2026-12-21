@@ -174,7 +174,7 @@ export const getRecipes = cachedRead("recipes", ["content"], async (): Promise<R
   return getDb().select().from(recipes).where(eq(recipes.isPublished, true)).orderBy(asc(recipes.sortOrder), desc(recipes.createdAt));
 });
 
-export const getFeaturedReviews = cachedRead("featured-reviews", ["content"], async (): Promise<Review[]> => {
+const getFeaturedReviewsCached = cachedRead("featured-reviews", ["content"], async (): Promise<Review[]> => {
   if (!hasDatabase()) {
     return seedReviews
       .filter((r) => r.featured)
@@ -205,7 +205,17 @@ export const getFeaturedReviews = cachedRead("featured-reviews", ["content"], as
     .limit(12);
 });
 
-export const getProductReviews = cachedRead("product-reviews", ["content"], async (productId: number, slug: string): Promise<Review[]> => {
+/** Reviews are never worth a broken page: on a DB/schema error, log it and render without them (not cached). */
+export async function getFeaturedReviews(): Promise<Review[]> {
+  try {
+    return await getFeaturedReviewsCached();
+  } catch (e) {
+    console.error("[reviews] featured-reviews failed; rendering without reviews", e);
+    return [];
+  }
+}
+
+const getProductReviewsCached = cachedRead("product-reviews", ["content"], async (productId: number, slug: string): Promise<Review[]> => {
   if (!hasDatabase()) {
     return seedReviews
       .filter((r) => r.product === slug)
@@ -235,6 +245,16 @@ export const getProductReviews = cachedRead("product-reviews", ["content"], asyn
     .orderBy(desc(reviews.createdAt))
     .limit(30);
 });
+
+/** Reviews are never worth a broken page: on a DB/schema error, log it and render without them (not cached). */
+export async function getProductReviews(productId: number, slug: string): Promise<Review[]> {
+  try {
+    return await getProductReviewsCached(productId, slug);
+  } catch (e) {
+    console.error("[reviews] product-reviews failed; rendering without reviews", e);
+    return [];
+  }
+}
 
 export const getSpinSegments = cachedRead("spin-segments", ["coupons"], async () => {
   if (!hasDatabase()) return [] as { id: number; label: string; code: string }[];

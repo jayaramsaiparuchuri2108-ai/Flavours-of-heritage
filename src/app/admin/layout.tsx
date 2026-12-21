@@ -19,10 +19,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   let reviewsCount = 0;
   if (dbReady) {
     const db = getDb();
+    // Sidebar badges are nice-to-have: a failing count must never take down every admin page.
+    const zero = (label: string) => (e: unknown) => {
+      console.error(`[admin] ${label} badge count failed`, e);
+      return [{ n: 0 }];
+    };
     const [[o], [r], [rv]] = await Promise.all([
-      db.select({ n: sql<number>`count(*)::int` }).from(orders).where(inArray(orders.status, ["pending", "confirmed"])),
-      db.select({ n: sql<number>`count(*)::int` }).from(returns).where(eq(returns.status, "requested")),
-      db.select({ n: sql<number>`count(*)::int` }).from(reviews).where(eq(reviews.status, "pending")),
+      db.select({ n: sql<number>`count(*)::int` }).from(orders).where(inArray(orders.status, ["pending", "confirmed"])).catch(zero("orders")),
+      db.select({ n: sql<number>`count(*)::int` }).from(returns).where(eq(returns.status, "requested")).catch(zero("returns")),
+      db.select({ n: sql<number>`count(*)::int` }).from(reviews).where(eq(reviews.status, "pending")).catch(zero("reviews")),
     ]);
     pendingCount = o?.n ?? 0;
     returnsCount = r?.n ?? 0;
