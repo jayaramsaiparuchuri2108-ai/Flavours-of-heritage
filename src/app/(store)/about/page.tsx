@@ -1,11 +1,17 @@
 import { HandHeart, Leaf, Sun, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 
-export const metadata: Metadata = { title: "About us", description: "Who we are, how we cook, and what we promise in every jar." };
+export const metadata: Metadata = pageMetadata({
+  title: "About Us – How We Make Every Jar",
+  path: "/about",
+  description:
+    "Meet the home cooks behind Flavours of Heritage: sun-cured Andhra pickles and podis made with cold-pressed oils, rock salt and no preservatives.",
+});
 
 const VALUES = [
   { Icon: Sun, title: "Sun-cured, slow-made", text: "Mangoes, lemons and chillies are cured under the Andhra sun — never rushed with shortcuts." },

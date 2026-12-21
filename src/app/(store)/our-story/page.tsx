@@ -1,11 +1,17 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatedCounter, Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { getCategories, getProducts } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Our story", description: "How a notebook of family recipes from an Andhra kitchen became Flavours of Heritage." };
+export const metadata: Metadata = pageMetadata({
+  title: "Our Story – From an Andhra Kitchen",
+  path: "/our-story",
+  description:
+    "How a grandmother's jaadi of avakaya and a notebook of family recipes became Flavours of Heritage, an FSSAI-registered kitchen making Andhra pickles.",
+});
 
 const CHAPTERS = [
   { year: "Roots", title: "Ammamma's jaadi", text: "It starts with the avakaya our grandmother cured in a ceramic jaadi — mustard pounded by hand, mangoes chosen one by one.", image: "/images/products/mango-pickle.jpg" },

@@ -7,7 +7,7 @@ import { getDb, hasDatabase } from "@/db";
 import { orders, returns, reviews } from "@/db/schema";
 import { requireAdminPage } from "@/lib/auth";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · Flavours of Heritage" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · Flavours of Heritage" }, robots: { index: false, follow: false, googleBot: { index: false, follow: false } } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

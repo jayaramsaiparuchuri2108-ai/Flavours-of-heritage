@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ProductCard } from "@/components/product/product-card";
 import type { Category, Product } from "@/db/schema";
@@ -19,7 +18,6 @@ const SORTS: { value: Sort; label: string }[] = [
 const minPrice = (p: Product) => Math.min(...p.variants.map((v) => v.price));
 
 export function ShopCatalog({ products, categories, initialCategories, initialQuery }: { products: Product[]; categories: Category[]; initialCategories: string[]; initialQuery: string }) {
-  const pathname = usePathname();
   const ceiling = useMemo(() => Math.max(500, Math.ceil(Math.max(...products.map(minPrice), 0) / 100) * 100), [products]);
 
   const [q, setQ] = useState(initialQuery);
@@ -37,13 +35,19 @@ export function ShopCatalog({ products, categories, initialCategories, initialQu
 
   // Keep the URL shareable
   useEffect(() => {
+    // Single categories have their own page (/shop/<slug>); other combinations and searches are /shop?….
     const params = new URLSearchParams();
+    if (selected.length === 1 && !q.trim()) {
+      const next = `/shop/${selected[0]}`;
+      const t = setTimeout(() => window.history.replaceState(null, "", next), 250);
+      return () => clearTimeout(t);
+    }
     if (selected.length) params.set("category", selected.join(","));
     if (q.trim()) params.set("q", q.trim());
-    const next = params.toString() ? `${pathname}?${params}` : pathname;
+    const next = params.toString() ? `/shop?${params}` : "/shop";
     const t = setTimeout(() => window.history.replaceState(null, "", next), 250);
     return () => clearTimeout(t);
-  }, [selected, q, pathname]);
+  }, [selected, q]);
 
   useEffect(() => {
     document.body.style.overflow = drawer ? "hidden" : "";

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PolicyPage } from "@/components/policy/policy-page";
 
-export const metadata: Metadata = { title: "Shipping & delivery policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Shipping & Delivery Policy",
+  path: "/shipping-delivery-policy",
+  description:
+    "How Flavours of Heritage packs and ships homemade pickles, podis and sweets across India: dispatch times, delivery estimates, shipping charges and tracking.",
+});
 
 export default function Page() {
   return (

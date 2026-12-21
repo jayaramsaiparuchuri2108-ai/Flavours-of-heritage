@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/metadata";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { getCurrentUser, primaryEmail } from "@/lib/auth";
 import { isRazorpayEnabled } from "@/lib/razorpay";
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const metadata: Metadata = { title: "Checkout", robots: NOINDEX };
 
 export default async function CheckoutPage() {
   const user = await getCurrentUser();

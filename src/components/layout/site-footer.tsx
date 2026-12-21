@@ -11,11 +11,11 @@ const COLUMNS = [
     title: "Shop",
     links: [
       { href: "/shop", label: "All products" },
-      { href: "/shop?category=veg-pickles", label: "Veg pickles" },
-      { href: "/shop?category=non-veg-pickles", label: "Non-veg pickles" },
-      { href: "/shop?category=karam-podis", label: "Karam podis" },
-      { href: "/shop?category=sweets", label: "Sweets" },
-      { href: "/shop?category=kharas", label: "Kharas & snacks" },
+      { href: "/shop/veg-pickles", label: "Veg pickles" },
+      { href: "/shop/non-veg-pickles", label: "Non-veg pickles" },
+      { href: "/shop/karam-podis", label: "Karam podis" },
+      { href: "/shop/sweets", label: "Sweets" },
+      { href: "/shop/kharas", label: "Kharas & snacks" },
     ],
   },
   {

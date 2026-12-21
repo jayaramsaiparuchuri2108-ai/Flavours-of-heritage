@@ -1,8 +1,9 @@
 import { SignUp } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/metadata";
 import { CLERK_ROUTES, isClerkConfigured } from "@/lib/clerk-config";
 
-export const metadata: Metadata = { title: "Create account", robots: { index: false } };
+export const metadata: Metadata = { title: "Create account", robots: NOINDEX };
 
 export default function SignUpPage() {
   return (

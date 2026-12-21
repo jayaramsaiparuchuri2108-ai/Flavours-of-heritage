@@ -9,7 +9,12 @@ import { CategoryShortcuts, CollectionsGrid, CraftStory, OfferRibbon, ProductTab
 import { Turntable } from "@/components/home/turntable";
 import { Parallax, Reveal } from "@/components/motion/reveal";
 import { RecipeBrowser } from "@/components/recipes/recipe-browser";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getBusinessProfile, getCategories, getFeaturedReviews, getProducts, getRecipes, getSettings } from "@/lib/data";
+import { absoluteUrl, DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata, SITE_NAME } from "@/lib/metadata";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata = pageMetadata({ title: DEFAULT_TITLE, absoluteTitle: true, description: DEFAULT_DESCRIPTION, path: "/" });
 
 /** A hero video under /public that isn't there would 404 on every visit — fall back to the image. */
 function playableVideo(url: string) {
@@ -28,8 +33,43 @@ export default async function HomePage() {
   const boxProducts = [...products].sort((a, b) => b.popularity - a.popularity).filter((p) => p.category?.slug !== "sweets" || p.isBestseller);
   const collections = categories.map((c) => ({ ...c, count: products.filter((p) => p.categoryId === c.id).length }));
 
+  const addr = business.registeredAddress;
+  const sameAs = [business.instagramUrl, business.facebookUrl, business.youtubeUrl, business.xUrl, business.googleReviewUrl].filter((u): u is string => Boolean(u && /^https:\/\//.test(u)));
+  const siteLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      legalName: business.legalName || undefined,
+      url: `${SITE_URL}/`,
+      logo: { "@type": "ImageObject", url: absoluteUrl("/images/brand/logo.png"), width: 500, height: 500 },
+      image: absoluteUrl("/images/hero-kitchen.jpg"),
+      description: DEFAULT_DESCRIPTION,
+      email: business.supportEmail || undefined,
+      telephone: business.phone || undefined,
+      address:
+        addr.city && addr.state
+          ? { "@type": "PostalAddress", streetAddress: [addr.line1, addr.line2].filter(Boolean).join(", ") || undefined, addressLocality: addr.city, addressRegion: addr.state, postalCode: addr.pincode || undefined, addressCountry: "IN" }
+          : undefined,
+      contactPoint: business.phone ? { "@type": "ContactPoint", telephone: business.phone, email: business.supportEmail || undefined, contactType: "customer service", areaServed: "IN", availableLanguage: ["en", "te"] } : undefined,
+      sameAs,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/shop?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+    },
+  ];
+
   return (
     <>
+      <JsonLd data={siteLd} />
       <HeroVideo videoUrl={playableVideo(settings.heroVideoUrl)} imageUrl={settings.heroImageUrl || "/images/hero-kitchen.jpg"} eyebrow={settings.heroEyebrow} title={settings.heroTitle} subtitle={settings.heroSubtitle} />
 
       <section className="container-x -mt-8 relative z-10">

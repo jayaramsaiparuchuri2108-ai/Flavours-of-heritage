@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PolicyPage } from "@/components/policy/policy-page";
 
-export const metadata: Metadata = { title: "Terms & conditions" };
+export const metadata: Metadata = pageMetadata({
+  title: "Terms & Conditions",
+  path: "/terms-and-conditions",
+  description:
+    "The terms that apply when you use the Flavours of Heritage website and order our homemade Andhra pickles, podis and sweets, including payments and delivery.",
+});
 
 export default function Page() {
   return (

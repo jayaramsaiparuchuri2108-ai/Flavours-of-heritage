@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { SpinWheel } from "@/components/spin/spin-wheel";
 
-export const metadata: Metadata = { title: "Spin & Win — Earn with fun", description: "Spin the Heritage Wheel once a day to win real discount coupons." };
+export const metadata: Metadata = pageMetadata({
+  title: "Spin & Win Discount Coupons",
+  path: "/earn-with-fun",
+  description:
+    "Spin the Heritage Wheel once a day to win real discount coupons on homemade Andhra pickles, karam podis and sweets from Flavours of Heritage. Sign in to play.",
+});
 
 export default function EarnWithFunPage() {
   return (

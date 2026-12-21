@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PolicyPage } from "@/components/policy/policy-page";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
+  path: "/privacy-policy",
+  description:
+    "How Flavours of Heritage collects, uses and protects your personal information when you browse, create an account or order pickles, podis and sweets.",
+});
 
 export default function Page() {
   return (

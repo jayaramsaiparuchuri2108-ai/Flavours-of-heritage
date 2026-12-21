@@ -1,5 +1,6 @@
 import { desc, eq, inArray, or } from "drizzle-orm";
 import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ import { CUSTOMER_CANCELLABLE } from "@/lib/orders";
 import { RETURN_STATUS_LABEL, RETURN_WINDOW_DAYS, returnableItems } from "@/lib/returns";
 import { cn, formatDate, formatINR, STATUS_LABEL, STATUS_TONE } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "My orders", robots: { index: false } };
+export const metadata: Metadata = { title: "My orders", robots: NOINDEX };
 
 export default async function OrdersPage() {
   const user = await getCurrentUser();

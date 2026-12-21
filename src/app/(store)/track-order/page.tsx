@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/metadata";
 import { PageHero } from "@/components/layout/page-hero";
 import { TrackOrderForm } from "@/components/orders/track-order-form";
 
-export const metadata: Metadata = { title: "Track your order" };
+export const metadata: Metadata = { title: "Track your order", robots: NOINDEX };
 
 export default async function TrackOrderPage({ searchParams }: { searchParams: Promise<{ order?: string; contact?: string }> }) {
   const sp = await searchParams;

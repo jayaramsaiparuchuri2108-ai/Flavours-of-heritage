@@ -7,7 +7,9 @@ import { RatingStars, SpiceMeter } from "@/components/product/product-bits";
 import { ProductCard } from "@/components/product/product-card";
 import { AddToCartPanel, PincodeChecker, ProductGallery, ReviewForm } from "@/components/product/product-detail-client";
 import { getCurrentUser } from "@/lib/auth";
-import { getBusinessProfile, getProductBySlug, getProductReviews, getProducts, getRedirectSlug } from "@/lib/data";
+import { JsonLd } from "@/components/seo/json-ld";
+import { getBusinessProfile, getProductBySlug, getProductReviews, getProducts, getRedirectSlug, getSettings } from "@/lib/data";
+import { absoluteUrl, breadcrumbLd, metaDescription, pageMetadata, SITE_NAME } from "@/lib/metadata";
 import { formatDate } from "@/lib/utils";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -15,16 +17,24 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  if (!product) return { title: "Product not found" };
-  const title = product.seoTitle || product.name;
-  const description = product.seoDescription || product.shortDescription;
+  // Resolved here (before streaming starts) so missing pages get a real 404 and renamed ones a real 308.
+  if (!product) {
+    const current = await getRedirectSlug(slug);
+    if (current) permanentRedirect(`/products/${current}`);
+    notFound();
+  }
+  const short = `Buy ${product.name} Online`;
+  const description = metaDescription(product.seoDescription || product.shortDescription, product.description.split(/(?<=\.)\s/)[0]);
   return {
-    // seoTitle is written as a complete <title>, so skip the layout's "· Flavours of Heritage" template.
-    title: product.seoTitle ? { absolute: title } : title,
-    description,
+    // seoTitle is written as a complete <title>, so it skips the layout's "| Flavours of Heritage" template.
+    ...pageMetadata({
+      title: product.seoTitle || (short.length <= 37 ? short : product.name),
+      absoluteTitle: Boolean(product.seoTitle),
+      description,
+      path: `/products/${product.slug}`,
+      images: product.images.slice(0, 4).map((url) => ({ url, alt: product.name })),
+    }),
     keywords: product.seoKeywords.length ? product.seoKeywords : undefined,
-    alternates: { canonical: `/products/${product.slug}` },
-    openGraph: { title, description, images: product.images.slice(0, 1) },
   };
 }
 
@@ -38,24 +48,64 @@ export default async function ProductPage({ params }: Params) {
     notFound();
   }
 
-  const [reviews, all, user, business] = await Promise.all([getProductReviews(product.id, product.slug), getProducts(), getCurrentUser(), getBusinessProfile()]);
+  const [reviews, all, user, business, settings] = await Promise.all([getProductReviews(product.id, product.slug), getProducts(), getCurrentUser(), getBusinessProfile(), getSettings()]);
   const related = all.filter((p) => p.id !== product.id && p.categoryId === product.categoryId).slice(0, 4);
   const fill = related.length < 4 ? all.filter((p) => p.id !== product.id && !related.includes(p)).slice(0, 4 - related.length) : [];
 
-  const jsonLd = {
+  const path = `/products/${product.slug}`;
+  const url = absoluteUrl(path);
+  const shippingRate = (price: number) => (settings.freeShippingThreshold > 0 && price >= settings.freeShippingThreshold ? 0 : settings.shippingFee);
+  // Ratings and reviews come only from real, approved reviews of this product; omitted when there are none.
+  const productLd = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${url}#product`,
     name: product.name,
-    image: product.images,
-    description: product.seoDescription || product.shortDescription,
-    brand: { "@type": "Brand", name: "Flavours of Heritage" },
-    aggregateRating: product.reviewCount ? { "@type": "AggregateRating", ratingValue: (product.rating / 10).toFixed(1), reviewCount: product.reviewCount } : undefined,
-    offers: product.variants.map((v) => ({ "@type": "Offer", priceCurrency: "INR", price: v.price, sku: v.sku, availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" })),
+    description: product.seoDescription || product.shortDescription || product.description,
+    image: product.images.map(absoluteUrl),
+    sku: product.variants[0]?.sku || product.slug,
+    url,
+    category: product.category?.name,
+    brand: { "@type": "Brand", name: SITE_NAME },
+    offers: product.variants.map((v) => ({
+      "@type": "Offer",
+      name: `${product.name} – ${v.label}`,
+      sku: v.sku || `${product.slug}-${v.id}`,
+      url,
+      price: v.price.toFixed(2),
+      priceCurrency: "INR",
+      itemCondition: "https://schema.org/NewCondition",
+      availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: shippingRate(v.price), currency: "INR" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+      },
+    })),
+    ...(product.reviewCount > 0 && reviews.length > 0
+      ? {
+          aggregateRating: { "@type": "AggregateRating", ratingValue: (product.rating / 10).toFixed(1), reviewCount: product.reviewCount, bestRating: 5, worstRating: 1 },
+          review: reviews.slice(0, 10).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.name },
+            datePublished: new Date(r.publishedAt ?? r.createdAt).toISOString().slice(0, 10),
+            reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+            reviewBody: r.comment || undefined,
+          })),
+        }
+      : {}),
   };
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Shop", path: "/shop" },
+    ...(product.category ? [{ name: product.category.name, path: `/shop/${product.category.slug}` }] : []),
+    { name: product.name, path },
+  ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={[productLd, breadcrumbLd(crumbs)]} />
       <div className="container-x py-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-xs text-ink-muted">
           <Link href="/" className="hover:text-maroon">
@@ -68,7 +118,7 @@ export default async function ProductPage({ params }: Params) {
           {product.category && (
             <>
               <ChevronRight className="h-3 w-3" />
-              <Link href={`/shop?category=${product.category.slug}`} className="hover:text-maroon">
+              <Link href={`/shop/${product.category.slug}`} className="hover:text-maroon">
                 {product.category.name}
               </Link>
             </>

@@ -2,6 +2,8 @@ import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { CLERK_ROUTES, isClerkConfigured } from "@/lib/clerk-config";
+import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, DEFAULT_TITLE, SITE_NAME } from "@/lib/metadata";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -19,21 +21,18 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://flavoursofheritage.com";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
-  title: {
-    default: "Flavours of Heritage — Artisanal Andhra Pickles, Podis & Sweets",
-    template: "%s · Flavours of Heritage",
-  },
-  description:
-    "Handmade Andhra pickles, stone-ground karam podis, masalas and festive sweets — small-batch, cold-pressed, and shipped across India.",
-  openGraph: {
-    type: "website",
-    siteName: "Flavours of Heritage",
-    images: ["/images/hero-kitchen.jpg"],
-  },
+  metadataBase: new URL(SITE_URL),
+  title: { default: DEFAULT_TITLE, template: `%s | ${SITE_NAME}` },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // No canonical here on purpose: every page sets its own self-referencing one (lib/seo.ts).
+  openGraph: { type: "website", locale: "en_IN", siteName: SITE_NAME, title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
+  twitter: { card: "summary_large_image", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, images: [DEFAULT_OG_IMAGE.url] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  // Search Console "HTML tag" verification; set GOOGLE_SITE_VERIFICATION in Vercel (just the content="…" value).
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION.trim() } : undefined,
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

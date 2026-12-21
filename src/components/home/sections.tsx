@@ -32,7 +32,7 @@ export function CollectionsGrid({ categories }: { categories: (Category & { coun
     <Stagger className="grid auto-rows-[180px] grid-cols-2 gap-3 sm:auto-rows-[260px] sm:gap-4 lg:grid-cols-4">
       {categories.map((c, i) => (
         <StaggerItem key={c.slug} className={cn(i === 0 && "col-span-2 row-span-2", i === 5 && "col-span-2 lg:col-span-4")}>
-          <Link href={`/shop?category=${c.slug}`} className="group relative block h-full overflow-hidden rounded-[1.6rem] bg-sand">
+          <Link href={`/shop/${c.slug}`} className="group relative block h-full overflow-hidden rounded-[1.6rem] bg-sand">
             {c.image && <Image src={c.image} alt="" fill sizes={i === 0 ? "(min-width:1024px) 50vw, 100vw" : i === 5 ? "(min-width:1280px) 1280px, 100vw" : "(min-width:1024px) 25vw, 50vw"} className="object-cover transition duration-[1.2s] ease-out group-hover:scale-110" />}
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-cream sm:p-6">
@@ -71,7 +71,7 @@ export function CategoryShortcuts({ categories }: { categories: Category[] }) {
       </StaggerItem>
       {categories.slice(0, 5).map((c) => (
         <StaggerItem key={c.slug} className="shrink-0">
-          <ShortcutChip href={`/shop?category=${c.slug}`} label={c.name} Icon={ICONS[c.slug] ?? Sparkles} />
+          <ShortcutChip href={`/shop/${c.slug}`} label={c.name} Icon={ICONS[c.slug] ?? Sparkles} />
         </StaggerItem>
       ))}
     </Stagger>

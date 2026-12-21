@@ -32,9 +32,17 @@ export function RecipeBrowser({ recipes, products = [], showFilters = false, lim
         <AnimatePresence mode="popLayout">
           {list.map((r, i) => (
             <motion.li key={r.id} layout initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: (i % 3) * 0.08, duration: 0.5 }}>
-              <button type="button" onClick={() => setOpen(r)} className="group block w-full overflow-hidden rounded-[1.5rem] bg-ivory text-left ring-1 ring-line transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
+              <a
+                href={`/recipes/${r.slug}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  setOpen(r);
+                }}
+                className="group block w-full overflow-hidden rounded-[1.5rem] bg-ivory text-left ring-1 ring-line transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+              >
                 <span className="relative block aspect-[4/3] overflow-hidden bg-sand">
-                  {r.image && <Image src={r.image} alt="" fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />}
+                  {r.image && <Image src={r.image} alt={r.title} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />}
                   <span className="absolute left-4 top-4 rounded-full bg-ivory/90 px-3 py-1 text-[11px] font-semibold text-ink backdrop-blur">{r.category}</span>
                 </span>
                 <span className="block p-5">
@@ -52,7 +60,7 @@ export function RecipeBrowser({ recipes, products = [], showFilters = false, lim
                     </span>
                   </span>
                 </span>
-              </button>
+              </a>
             </motion.li>
           ))}
         </AnimatePresence>
@@ -147,6 +155,9 @@ function RecipeModal({ recipe, onClose, products }: { recipe: Recipe | null; onC
                     </li>
                   ))}
                 </ol>
+                <Link href={`/recipes/${recipe.slug}`} className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-maroon underline">
+                  Open the full recipe page <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
               </div>
             </div>
           </motion.article>

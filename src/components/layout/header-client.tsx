@@ -73,7 +73,7 @@ export function CategoriesMenu({ categories }: { categories: Cat[] }) {
           >
             <div className="card grid grid-cols-2 gap-1 p-3">
               {categories.map((c) => (
-                <Link key={c.slug} href={`/shop?category=${c.slug}`} className="group flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-sand">
+                <Link key={c.slug} href={`/shop/${c.slug}`} className="group flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-sand">
                   <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-sand">
                     {c.image && <Image src={c.image} alt="" fill sizes="56px" className="object-cover transition duration-500 group-hover:scale-110" />}
                   </span>
@@ -355,7 +355,7 @@ export function MobileMenu({
               <ul className="grid grid-cols-2 gap-2 px-5 py-3">
                 {categories.map((c) => (
                   <li key={c.slug}>
-                    <Link href={`/shop?category=${c.slug}`} className="flex flex-col items-center gap-2 rounded-2xl bg-ivory p-3 text-center ring-1 ring-line">
+                    <Link href={`/shop/${c.slug}`} className="flex flex-col items-center gap-2 rounded-2xl bg-ivory p-3 text-center ring-1 ring-line">
                       <span className="relative h-14 w-14 overflow-hidden rounded-full bg-sand">
                         {c.image && <Image src={c.image} alt="" fill sizes="56px" className="object-cover" />}
                       </span>

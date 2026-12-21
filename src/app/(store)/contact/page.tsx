@@ -1,11 +1,17 @@
 import { Clock, Mail, Phone } from "lucide-react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { ContactForm } from "@/components/layout/contact-form";
 import { PageHero } from "@/components/layout/page-hero";
 import { WhatsAppIcon } from "@/components/layout/whatsapp-fab";
 import { getSettings } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Contact us", description: "Questions, bulk orders or gifting — reach Flavours of Heritage by WhatsApp, phone or email." };
+export const metadata: Metadata = pageMetadata({
+  title: "Contact Us – Orders, Gifting & Help",
+  path: "/contact",
+  description:
+    "Questions about an order, bulk gifting or our pickles and podis? Reach Flavours of Heritage on WhatsApp, phone or email, Monday to Saturday, 9am to 8pm IST.",
+});
 
 export default async function ContactPage() {
   const s = await getSettings();

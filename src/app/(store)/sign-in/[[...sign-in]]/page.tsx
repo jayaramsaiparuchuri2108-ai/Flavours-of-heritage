@@ -1,8 +1,9 @@
 import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
+import { NOINDEX } from "@/lib/metadata";
 import { CLERK_ROUTES, isClerkConfigured } from "@/lib/clerk-config";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
+export const metadata: Metadata = { title: "Sign in", robots: NOINDEX };
 
 export default function SignInPage() {
   return (

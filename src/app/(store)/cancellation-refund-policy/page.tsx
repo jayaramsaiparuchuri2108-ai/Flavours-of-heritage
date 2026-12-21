@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PolicyPage } from "@/components/policy/policy-page";
 
-export const metadata: Metadata = { title: "Cancellation & refund policy" };
+export const metadata: Metadata = pageMetadata({
+  title: "Cancellation & Refund Policy",
+  path: "/cancellation-refund-policy",
+  description:
+    "How to cancel a Flavours of Heritage order, what can be returned, and how refunds work for prepaid and Cash on Delivery orders within 5 to 7 working days.",
+});
 
 export default function Page() {
   return (
