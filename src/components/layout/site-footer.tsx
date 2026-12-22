@@ -124,17 +124,6 @@ export function SiteFooter({ settings }: { settings: StoreSettingsData }) {
           </p>
           <p className="text-center sm:text-right">
             Cash on Delivery · UPI · Cards · Free shipping above ₹{settings.freeShippingThreshold}
-            {/* Required attribution for the CC BY-SA 4.0 category photo. */}
-            <span className="mt-1 block text-[10px] text-cream/40">
-              Snacks photo:{" "}
-              <a href="https://commons.wikimedia.org/wiki/File:Chakkuli_snack.jpg" target="_blank" rel="noopener noreferrer" className="underline hover:text-cream/70">
-                Shammisuneel
-              </a>
-              , cropped,{" "}
-              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer license" className="underline hover:text-cream/70">
-                CC BY-SA 4.0
-              </a>
-            </span>
           </p>
         </div>
       </div>
